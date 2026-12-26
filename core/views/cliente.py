@@ -29,6 +29,7 @@ from ..services.agenda import (
     verificar_horario_disponivel,
 )
 from ..services.pagbank import PagBankError, criar_cobranca_pix_pagbank
+from ..documentos_legais import VERSAO_ACEITE_TERMOS
 from ..services.pix import calcular_valores_pix
 
 from datetime import timedelta, datetime
@@ -240,7 +241,15 @@ def realizar_pagamento(request):
             )
             return redirect("servicos_selecionados")
         pedido.aceitou_termos = True
-        pedido.save(update_fields=["aceitou_termos"])
+        pedido.aceitou_termos_em = timezone.now()
+        pedido.aceitou_termos_versao = VERSAO_ACEITE_TERMOS
+        pedido.save(
+            update_fields=[
+                "aceitou_termos",
+                "aceitou_termos_em",
+                "aceitou_termos_versao",
+            ]
+        )
 
     valores = calcular_valores_pix(pedido.valor_total, pedido.valor_sinal)
     pagamento = (

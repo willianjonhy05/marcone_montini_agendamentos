@@ -1,6 +1,7 @@
 from .autenticacao import cadastro_cliente, login_view, logout_view, trocar_senha
 from .pagamentos import webhook_pagbank, status_pagamento_pedido
 from .api import ListaServicosAPIView, PerfilProfissionalAPIView
+from .legal import politica_privacidade, termos_uso
 from .cliente import (
     adicionar_servico_pedido,
     detalhar_agendamento,
@@ -47,5 +48,7 @@ __all__ = [
     "solicitar_reagendamento",
     "cancelar_pedido_em_aberto",
     "reativar_pedido_expirado",
-    "horarios_livres_servico"
+    "horarios_livres_servico",
+    "politica_privacidade",
+    "termos_uso",
 ]

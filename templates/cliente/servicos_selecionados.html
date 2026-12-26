@@ -38,7 +38,7 @@
     <p>
       <label for="aceitou_termos">
         <input type="checkbox" id="aceitou_termos" name="aceitou_termos" required>
-        Li e aceito a política de cancelamento e reagendamento: o sinal garante o horário; reagendamento pelo sistema até {{ config.antecedencia_minima_reagendamento_horas }}h antes, sujeito à aprovação.
+        Li e aceito os <a href="{% url 'termos_uso' %}" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="{% url 'politica_privacidade' %}" target="_blank" rel="noopener">Política de Privacidade</a>: o sinal garante o horário; reagendamento pelo sistema até {{ config.antecedencia_minima_reagendamento_horas }}h antes, sujeito à aprovação.
       </label>
     </p>
     <div class="acoes">

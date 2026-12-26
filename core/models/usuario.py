@@ -29,6 +29,9 @@ class Usuario(AbstractUser):
     # LGPD: registro do consentimento dado no cadastro (dados pessoais/CPF).
     consentimento_dados_em = models.DateTimeField(null=True, blank=True)
     consentimento_dados_versao = models.CharField(max_length=20, blank=True)
+    # Aceite dos Termos de Uso no cadastro (data + versão aceita).
+    aceite_termos_em = models.DateTimeField(null=True, blank=True)
+    aceite_termos_versao = models.CharField(max_length=20, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username", "nome_completo"]

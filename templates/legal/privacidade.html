@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block titulo %}Política de Privacidade{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block conteudo %}
+<article class="documento-legal">
+  <h1>Política de Privacidade</h1>
+  <p class="documento-meta">Versão {{ versao }} · Vigente desde {{ vigencia }}</p>
+  <p class="intro">Esta política explica, em linguagem direta, quais dados pessoais o sistema de agendamentos do Marcone Montini coleta, para quê, com quem compartilha e quais são os seus direitos. Ela vale para o cadastro, o agendamento online e o atendimento presencial decorrente dele.</p>
+
+  <h2>1. Quem é o responsável pelos seus dados</h2>
+  <p>O controlador dos dados é <strong>Marcone Montini</strong>, profissional de massoterapia, com atendimento em {{ config.endereco|default:"Av. Dom Severino, 3116-A, Horto, Teresina/PI" }}. <span class="confirmar">[CONFIRMAR COM O MARCONE: razão social e CNPJ — ou, se atender como pessoa física, o CPF do controlador — para constar aqui.]</span></p>
+  <p>Para falar sobre privacidade e exercer os direitos descritos no item 8, use o WhatsApp {% if config.whatsapp_contato %}<strong>{{ config.whatsapp_contato }}</strong>{% else %}<strong>(86) 98185-0719</strong>{% endif %}. <span class="confirmar">[CONFIRMAR COM O MARCONE: e-mail de contato para assuntos de privacidade e, se houver, o encarregado pelo tratamento de dados (DPO).]</span></p>
+
+  <h2>2. Quais dados coletamos e para quê</h2>
+  <ul>
+    <li><strong>Cadastro:</strong> nome completo, e-mail, WhatsApp/telefone e CPF. O nome e o WhatsApp servem para identificar você e confirmar/lembrar o agendamento; o e-mail é o seu login; o CPF é exigido pelo PagBank para emitir a cobrança Pix do sinal e não é exibido publicamente.</li>
+    <li><strong>Data de nascimento (opcional):</strong> apenas se você informar, para conferência cadastral.</li>
+    <li><strong>Ficha de saúde (anamnese):</strong> informações como gestação, hipertensão, lesões ou próteses, alergias a óleos/cremes, problemas circulatórios e observações que você escrever. São dados sensíveis de saúde e servem somente para a segurança do atendimento — por exemplo, evitar uma técnica ou produto contraindicado para você.</li>
+    <li><strong>Agendamentos:</strong> serviços escolhidos, datas e horários, observações que você deixar para a sessão e histórico de atendimentos, reagendamentos e faltas.</li>
+    <li><strong>Pagamento:</strong> valor do sinal, taxa, status e identificadores da cobrança Pix. Não coletamos nem guardamos dados de cartão; o pagamento do sinal é Pix, processado pelo PagBank.</li>
+    <li><strong>Registros técnicos:</strong> data e hora dos aceites e consentimentos (com a versão do documento aceito), registros de confirmação de pagamento recebidos do PagBank e cookies essenciais de sessão e segurança, descritos no item 7.</li>
+  </ul>
+  <p>Não pedimos dados que não sejam necessários para agendar, cobrar o sinal e atender com segurança.</p>
+
+  <h2>3. Base legal de cada uso</h2>
+  <ul>
+    <li><strong>Execução de contrato:</strong> cadastro, reserva do horário, cobrança do sinal e comunicação sobre o agendamento.</li>
+    <li><strong>Consentimento específico:</strong> o registro das informações de saúde da ficha de anamnese. Sem esse consentimento, a ficha não é salva; você pode revogá-lo depois (item 8).</li>
+    <li><strong>Obrigação legal e fiscal:</strong> guardar registros de pagamento e documentos exigidos pela legislação tributária e de defesa do consumidor.</li>
+    <li><strong>Legítimo interesse:</strong> segurança do sistema, prevenção a fraude e abuso (por exemplo, reservas repetidas sem pagamento).</li>
+  </ul>
+
+  <h2>4. Com quem compartilhamos</h2>
+  <ul>
+    <li><strong>PagBank (operador de pagamento):</strong> para emitir a cobrança Pix do sinal, enviamos nome, e-mail, CPF, telefone e valor. O PagBank trata esses dados conforme a política dele.</li>
+    <li><strong>Hospedagem e infraestrutura:</strong> o provedor que mantém o sistema no ar processa os dados apenas para operar o serviço. <span class="confirmar">[CONFIRMAR: nome do provedor de hospedagem quando o sistema for publicado.]</span></li>
+    <li><strong>Autoridades:</strong> somente se houver obrigação legal ou ordem de autoridade competente.</li>
+  </ul>
+  <p><strong>Nunca vendemos seus dados</strong> e não compartilhamos sua ficha de saúde com terceiros para fins comerciais. As informações de saúde ficam restritas ao profissional que atende você.</p>
+
+  <h2>5. Por quanto tempo guardamos</h2>
+  <ul>
+    <li><strong>Conta e cadastro:</strong> enquanto sua conta estiver ativa.</li>
+    <li><strong>Ficha de saúde:</strong> enquanto a conta estiver ativa ou até você revogar o consentimento e pedir a exclusão, ressalvado o que a lei obrigar guardar.</li>
+    <li><strong>Agendamentos e pagamentos:</strong> pelo prazo necessário para comprovação fiscal e defesa em eventual reclamação. <span class="confirmar">[CONFIRMAR COM O MARCONE — de preferência com o contador: prazo exato de retenção dos registros financeiros, por exemplo 5 anos.]</span></li>
+    <li><strong>Reservas expiradas ou canceladas sem pagamento:</strong> mantidas apenas pelo tempo necessário para controle operacional e prevenção a abuso, e depois excluídas ou anonimizadas.</li>
+  </ul>
+  <p>Encerrado o prazo ou atendido um pedido de exclusão válido, os dados são eliminados ou anonimizados, salvo os que a lei mandar conservar.</p>
+
+  <h2>6. Segurança</h2>
+  <p>Adotamos medidas proporcionais ao tamanho da operação: senhas guardadas com criptografia (hash), acesso ao painel restrito ao profissional, conexão segura (HTTPS) no ambiente publicado, confirmação de pagamento validada com assinatura do PagBank e registros de pagamento guardados sem CPF, e-mail ou telefone do pagador. Nenhum sistema é 100% imune; se houver incidente relevante com seus dados, você será comunicado conforme a LGPD.</p>
+
+  <h2>7. Cookies</h2>
+  <p>Usamos apenas cookies essenciais: o de sessão, que mantém você conectado, e o de proteção contra falsificação de requisições (CSRF). Não usamos cookies de publicidade nem de rastreamento para marketing neste sistema. Se isso mudar, esta política será atualizada antes.</p>
+
+  <h2>8. Seus direitos</h2>
+  <p>Conforme a Lei Geral de Proteção de Dados (LGPD), você pode pedir a qualquer momento:</p>
+  <ul>
+    <li>confirmação de que tratamos seus dados e acesso a eles;</li>
+    <li>correção de dados incompletos, inexatos ou desatualizados;</li>
+    <li>exclusão dos dados tratados com base no seu consentimento, e anonimização ou bloqueio dos demais quando cabível;</li>
+    <li>portabilidade dos dados, observados os segredos comercial e industrial;</li>
+    <li>informação sobre com quem compartilhamos seus dados;</li>
+    <li>revogação do consentimento, inclusive o da ficha de saúde — a revogação não apaga automaticamente o que a lei obriga guardar, nem invalida atendimentos já realizados.</li>
+  </ul>
+  <p>Para exercer qualquer direito, fale pelo WhatsApp indicado no item 1. Podemos pedir uma confirmação de identidade antes de atender, para não entregar seus dados a outra pessoa. Responderemos no prazo da LGPD.</p>
+
+  <h2>9. Menores de idade</h2>
+  <p>O cadastro e o agendamento são destinados a pessoas maiores de 18 anos. <span class="confirmar">[CONFIRMAR COM O MARCONE: idade mínima de atendimento e regra para menores acompanhados do responsável.]</span> Se identificarmos cadastro de menor sem autorização do responsável, ele poderá ser excluído.</p>
+
+  <h2>10. Alterações desta política</h2>
+  <p>Esta política pode ser atualizada para refletir mudanças no sistema ou na lei. A versão e a data de vigência ficam no topo desta página. Mudanças relevantes serão avisadas no sistema ou pelo WhatsApp antes de valerem, e um novo consentimento será pedido quando a lei exigir.</p>
+
+  <p class="documento-rodape">Veja também os <a href="{% url 'termos_uso' %}">Termos de Uso</a>.</p>
+</article>
+{% endblock %}

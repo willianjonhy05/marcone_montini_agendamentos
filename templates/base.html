@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="{% block robots %}noindex, nofollow{% endblock %}">
+  {% block canonical %}{% endblock %}
   <title>{% block titulo %}Agendamento{% endblock %} · Marcone Montini</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23262425'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23C6A15B' text-anchor='middle'%3EMM%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="{% static 'css/agendamento.css' %}">
@@ -42,6 +43,7 @@
 
   <footer class="rodape">
     <p>Marcone Montini · Av. Dom Severino, 3116-A, Horto, Teresina/PI</p>
+    <p><a href="{% url 'politica_privacidade' %}">Política de Privacidade</a> · <a href="{% url 'termos_uso' %}">Termos de Uso</a></p>
     <p>Desenvolvido por <a href="https://primeiraclasse.dev.br" rel="noopener">Primeira Classe Desenvolvimento de Sistemas</a></p>
   </footer>
   {% block scripts %}{% endblock %}

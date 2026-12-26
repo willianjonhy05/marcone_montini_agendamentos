@@ -1,9 +1,14 @@
 import re
 
 from django import forms
+from django.urls import reverse_lazy
 from django.utils import timezone
 
-VERSAO_CONSENTIMENTO = "2026-12-26"
+from ..documentos_legais import (
+    VERSAO_ACEITE_TERMOS,
+    VERSAO_CONSENTIMENTO_DADOS,
+    format_html_lazy,
+)
 
 
 def cpf_valido(cpf: str) -> bool:
@@ -49,13 +54,29 @@ class CadastroClienteForm(UserCreationForm):
     )
     consentimento_dados = forms.BooleanField(
         required=True,
-        label=(
+        label=format_html_lazy(
             "Autorizo o uso dos meus dados (nome, e-mail, WhatsApp e CPF) "
-            "para agendamento e emissão da cobrança Pix, conforme a LGPD. "
-            "O CPF é usado só para a cobrança e não é exibido publicamente."
+            "para agendamento e emissão da cobrança Pix, conforme a "
+            '<a href="{}" target="_blank" rel="noopener">'
+            "Política de Privacidade</a>. "
+            "O CPF é usado só para a cobrança e não é exibido publicamente.",
+            reverse_lazy("politica_privacidade"),
         ),
         error_messages={
             "required": "É necessário autorizar o uso dos dados para continuar."
+        },
+    )
+    aceite_termos = forms.BooleanField(
+        required=True,
+        label=format_html_lazy(
+            "Li e aceito os "
+            '<a href="{}" target="_blank" rel="noopener">Termos de Uso</a>, '
+            "incluindo o sinal de 50% via Pix com a taxa acrescida ao "
+            "valor e as regras de reagendamento.",
+            reverse_lazy("termos_uso"),
+        ),
+        error_messages={
+            "required": "É necessário aceitar os Termos de Uso para continuar."
         },
     )
 
@@ -115,8 +136,11 @@ class CadastroClienteForm(UserCreationForm):
         usuario = super().save(commit=False)
         usuario.tipo = Usuario.TipoUsuario.CLIENTE
         usuario.username = self._gerar_username_unico(usuario.email)
-        usuario.consentimento_dados_em = timezone.now()
-        usuario.consentimento_dados_versao = VERSAO_CONSENTIMENTO
+        agora = timezone.now()
+        usuario.consentimento_dados_em = agora
+        usuario.consentimento_dados_versao = VERSAO_CONSENTIMENTO_DADOS
+        usuario.aceite_termos_em = agora
+        usuario.aceite_termos_versao = VERSAO_ACEITE_TERMOS
         if commit:
             usuario.save()
             FichaAnamnese.objects.get_or_create(usuario=usuario)

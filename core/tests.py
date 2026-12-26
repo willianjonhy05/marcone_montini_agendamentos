@@ -10,6 +10,13 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from .documentos_legais import (
+    VERSAO_ACEITE_TERMOS,
+    VERSAO_CONSENTIMENTO_DADOS,
+    VERSAO_CONSENTIMENTO_SAUDE,
+    VERSAO_POLITICA_PRIVACIDADE,
+    VERSAO_TERMOS_USO,
+)
 from .forms import CadastroClienteForm, FichaAnamneseForm
 from .models import (
     CategoriaServico,
@@ -325,7 +332,9 @@ class ExposicaoConsentimentoTest(BaseAgendamentoTest):
         self.assertFalse(form.is_valid())
         self.assertIn("consentimento_dados", form.errors)
 
-        form = CadastroClienteForm(data={**dados, "consentimento_dados": True})
+        form = CadastroClienteForm(
+            data={**dados, "consentimento_dados": True, "aceite_termos": True}
+        )
         self.assertTrue(form.is_valid(), form.errors)
         usuario = form.save()
         self.assertIsNotNone(usuario.consentimento_dados_em)
@@ -337,6 +346,7 @@ class ExposicaoConsentimentoTest(BaseAgendamentoTest):
             "telefone": "86988887777", "cpf": "52998224726",
             "password1": "SenhaForte!2026", "password2": "SenhaForte!2026",
             "consentimento_dados": True,
+            "aceite_termos": True,
         })
         self.assertFalse(form.is_valid())
         self.assertIn("cpf", form.errors)
@@ -412,3 +422,95 @@ class PaginasTest(BaseAgendamentoTest):
         call_command("seed_servicos", verbosity=0)
         quente.refresh_from_db()
         self.assertTrue(quente.exibir_publicamente)
+
+
+class DocumentosLegaisTest(BaseAgendamentoTest):
+    def test_paginas_legais_publicas_com_versao_e_links(self):
+        resposta = self.client.get(reverse("politica_privacidade"))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Política de Privacidade")
+        self.assertContains(resposta, f"Versão {VERSAO_POLITICA_PRIVACIDADE}")
+        self.assertContains(resposta, "index, follow")
+        self.assertContains(resposta, reverse("termos_uso"))
+
+        resposta = self.client.get(reverse("termos_uso"))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Termos de Uso")
+        self.assertContains(resposta, f"Versão {VERSAO_TERMOS_USO}")
+        # Prazos vêm da configuração real (15 min / 8h no setUp).
+        self.assertContains(resposta, "15 minutos")
+        self.assertContains(resposta, "8 horas antes")
+        self.assertContains(resposta, "R$ 61,16")
+        self.assertContains(resposta, reverse("politica_privacidade"))
+
+    def test_links_nos_consentimentos_e_rodape(self):
+        resposta = self.client.get(reverse("cadastro_cliente"))
+        self.assertContains(resposta, f'href="{reverse("politica_privacidade")}"')
+        self.assertContains(resposta, f'href="{reverse("termos_uso")}"')
+
+        self.client.force_login(self.cliente)
+        resposta = self.client.get(reverse("editar_anamnese"))
+        self.assertContains(resposta, f'href="{reverse("politica_privacidade")}"')
+
+        resposta = self.client.get(reverse("listar_servicos"))
+        self.assertContains(resposta, reverse("politica_privacidade"))
+        self.assertContains(resposta, reverse("termos_uso"))
+
+    def test_cadastro_sem_aceite_termos_recusado_e_com_registra_versoes(self):
+        dados = {
+            "nome_completo": "Outra Cliente",
+            "email": "outra@teste.com",
+            "telefone": "86988887777",
+            "cpf": "11144477735",
+            "password1": "SenhaForte!2026",
+            "password2": "SenhaForte!2026",
+            "consentimento_dados": True,
+        }
+        form = CadastroClienteForm(data=dados)
+        self.assertFalse(form.is_valid())
+        self.assertIn("aceite_termos", form.errors)
+
+        form = CadastroClienteForm(data={**dados, "aceite_termos": True})
+        self.assertTrue(form.is_valid(), form.errors)
+        usuario = form.save()
+        self.assertIsNotNone(usuario.aceite_termos_em)
+        self.assertEqual(usuario.aceite_termos_versao, VERSAO_ACEITE_TERMOS)
+        self.assertEqual(
+            usuario.consentimento_dados_versao, VERSAO_CONSENTIMENTO_DADOS
+        )
+
+    def test_anamnese_registra_versao_da_privacidade(self):
+        ficha = FichaAnamnese.objects.create(usuario=self.cliente)
+        form = FichaAnamneseForm(
+            data={"gestante": True, "consentimento_saude": True},
+            instance=ficha,
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        ficha = form.save()
+        self.assertEqual(ficha.consentimento_versao, VERSAO_CONSENTIMENTO_SAUDE)
+
+    def test_aceite_no_pedido_exige_checkbox_e_registra_versao(self):
+        pedido, item, pagamento = self.criar_pedido()
+        pedido.aceitou_termos = False
+        pedido.save(update_fields=["aceitou_termos"])
+        self.client.force_login(self.cliente)
+
+        resposta = self.client.post(reverse("realizar_pagamento"), {})
+        self.assertEqual(resposta.status_code, 302)
+        pedido.refresh_from_db()
+        self.assertFalse(pedido.aceitou_termos)
+        self.assertIsNone(pedido.aceitou_termos_em)
+
+        with patch(
+            "core.views.cliente.criar_cobranca_pix_pagbank",
+            return_value=pagamento,
+        ):
+            # Cobrança pendente já existe; o aceite é o que está em teste.
+            resposta = self.client.post(
+                reverse("realizar_pagamento"), {"aceitou_termos": "on"}
+            )
+        self.assertEqual(resposta.status_code, 200)
+        pedido.refresh_from_db()
+        self.assertTrue(pedido.aceitou_termos)
+        self.assertIsNotNone(pedido.aceitou_termos_em)
+        self.assertEqual(pedido.aceitou_termos_versao, VERSAO_ACEITE_TERMOS)

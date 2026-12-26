@@ -91,3 +91,13 @@ input[type=checkbox]{width:1.05rem;height:1.05rem;accent-color:var(--dourado-esc
 .vazio{color:var(--suave);border:1px dashed var(--linha);border-radius:var(--raio);
   padding:1.4rem;text-align:center;background:#fff}
 @media print{.topo,.rodape,.acoes,.nav{display:none}body{background:#fff}}
+
+.documento-legal{max-width:72ch}
+.documento-meta{color:var(--dourado-escuro);font-size:.9rem;letter-spacing:.02em}
+.documento-legal h2{border-top:1px solid var(--linha);padding-top:1rem}
+.documento-legal ul{padding-left:1.2rem}
+.documento-legal li{margin:.45rem 0}
+.documento-legal .confirmar{background:#fff3d6;border:1px dashed var(--dourado-escuro);
+  border-radius:8px;padding:.05rem .4rem;font-size:.92em}
+.documento-rodape{border-top:1px solid var(--linha);margin-top:2rem;padding-top:1rem;color:var(--suave)}
+.rodape a{color:var(--dourado-escuro)}

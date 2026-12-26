@@ -1,9 +1,10 @@
 import re
 
 from django import forms
+from django.urls import reverse_lazy
 from django.utils import timezone
 
-from .usuario import VERSAO_CONSENTIMENTO
+from ..documentos_legais import VERSAO_CONSENTIMENTO_SAUDE, format_html_lazy
 from ..models import (
     FichaAnamnese,
     ItemAgendamento,
@@ -45,10 +46,14 @@ class FichaAnamneseForm(forms.ModelForm):
 
     consentimento_saude = forms.BooleanField(
         required=True,
-        label=(
+        label=format_html_lazy(
             "Autorizo o registro destas informações de saúde apenas para "
-            "segurança do atendimento, conforme a LGPD. Elas não são "
-            "exibidas publicamente nem compartilhadas com terceiros."
+            "segurança do atendimento, conforme a "
+            '<a href="{}" target="_blank" rel="noopener">'
+            "Política de Privacidade</a>. "
+            "Elas não são exibidas publicamente nem compartilhadas com "
+            "terceiros.",
+            reverse_lazy("politica_privacidade"),
         ),
         error_messages={
             "required": (
@@ -101,7 +106,7 @@ class FichaAnamneseForm(forms.ModelForm):
     def save(self, commit=True):
         ficha = super().save(commit=False)
         ficha.consentimento_em = timezone.now()
-        ficha.consentimento_versao = VERSAO_CONSENTIMENTO
+        ficha.consentimento_versao = VERSAO_CONSENTIMENTO_SAUDE
         if commit:
             ficha.save()
         return ficha

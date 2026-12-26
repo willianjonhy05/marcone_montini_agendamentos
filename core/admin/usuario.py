@@ -27,6 +27,8 @@ class UsuarioAdmin(UserAdmin):
     readonly_fields = (
         "consentimento_dados_em",
         "consentimento_dados_versao",
+        "aceite_termos_em",
+        "aceite_termos_versao",
     )
     inlines = (FichaAnamneseInline,)
 
@@ -57,11 +59,13 @@ class UsuarioAdmin(UserAdmin):
             },
         ),
         (
-            "Consentimento LGPD",
+            "Consentimento LGPD e aceite dos Termos",
             {
                 "fields": (
                     "consentimento_dados_em",
                     "consentimento_dados_versao",
+                    "aceite_termos_em",
+                    "aceite_termos_versao",
                 )
             },
         ),

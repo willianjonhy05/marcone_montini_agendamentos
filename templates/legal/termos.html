@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Termos de Uso{% endblock %}
+{% block robots %}index, follow{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical_url }}">{% endblock %}
+{% block conteudo %}
+<article class="documento-legal">
+  <h1>Termos de Uso</h1>
+  <p class="documento-meta">Versão {{ versao }} · Vigente desde {{ vigencia }}</p>
+  <p class="intro">Estes termos regulam o agendamento online de sessões de massoterapia com o Marcone Montini. Ao criar conta e ao confirmar um agendamento, você declara que leu e aceita estas regras, junto com a <a href="{% url 'politica_privacidade' %}">Política de Privacidade</a>.</p>
+
+  <h2>1. O serviço</h2>
+  <p>O sistema permite escolher serviços, reservar data e horário, pagar o sinal via Pix e acompanhar seus agendamentos. O atendimento é presencial, em {{ config.endereco|default:"Av. Dom Severino, 3116-A, Horto, Teresina/PI" }}, nos horários exibidos na agenda. Serviços, durações e preços válidos são os mostrados no sistema no momento da reserva.</p>
+
+  <h2>2. Cadastro</h2>
+  <p>Para agendar, você cria uma conta com nome, e-mail, WhatsApp e CPF verdadeiros e atualizados. A conta é pessoal e intransferível; você é responsável por guardar sua senha e por tudo o que for feito com o seu login. Se perceber uso indevido da conta, avise imediatamente pelo WhatsApp {% if config.whatsapp_contato %}{{ config.whatsapp_contato }}{% else %}(86) 98185-0719{% endif %}.</p>
+
+  <h2>3. Sinal de 50% via Pix e taxa</h2>
+  <p>Para garantir o horário, você paga no ato do agendamento um <strong>sinal de 50% do valor do(s) serviço(s)</strong>, somente via Pix, processado pelo PagBank. Sobre a cobrança incide a taxa do Pix do gateway, que é <strong>acrescida ao valor cobrado e mostrada separada na tela</strong> antes do pagamento — assim, o sinal líquido recebido pelo profissional corresponde aos 50%.</p>
+  <p>Exemplo: serviço de R$ 120,00 → sinal de R$ 60,00 → total do Pix de R$ 61,16 (inclui R$ 1,16 de taxa, no percentual vigente exibido na tela) → <strong>restante de R$ 60,00 pago presencialmente no dia do atendimento</strong>. O percentual da taxa pode mudar conforme a conta no PagBank; vale sempre o valor detalhado na tela de confirmação antes de você pagar.</p>
+  <p>O restante presencial deve ser pago no dia da sessão. <span class="confirmar">[CONFIRMAR COM O MARCONE: formas de pagamento aceitas presencialmente para o restante.]</span></p>
+
+  <h2>4. Reserva com prazo para pagar</h2>
+  <p>Ao selecionar o horário, ele fica reservado por <strong>{{ expiracao_reserva_minutos }} minutos</strong> aguardando o Pix. Se o pagamento não for confirmado nesse prazo, a reserva expira e o horário volta a ficar livre para outras pessoas, sem multa para você. Se o Pix cair depois da expiração e o horário já tiver sido ocupado, entraremos em contato para reagendar ou estornar o valor, conforme o caso.</p>
+
+  <h2>5. Reagendamento</h2>
+  <p>Você pode solicitar reagendamento pelo sistema até <strong>{{ antecedencia_reagendamento_horas }} horas antes</strong> do horário marcado. A troca depende de disponibilidade e de aprovação do profissional; enquanto a solicitação não for aprovada, vale o horário original. Fora desse prazo, fale pelo WhatsApp — o atendimento do pedido fica a critério da agenda.</p>
+
+  <h2>6. Cancelamento</h2>
+  <p>Reservas ainda não pagas podem ser canceladas por você no sistema, liberando o horário. Para cancelar um agendamento já confirmado com o sinal pago, fale pelo WhatsApp com a maior antecedência possível. <span class="confirmar">[CONFIRMAR COM O MARCONE: regra de cancelamento de agendamento confirmado — prazo mínimo, se o sinal vira crédito, é devolvido ou é retido, e em quais condições.]</span></p>
+
+  <h2>7. Falta (no-show) e crédito</h2>
+  <p>Se você não comparecer e não reagendar dentro do prazo, o atendimento é registrado como falta. Nesse caso, o sistema mantém a possibilidade de você solicitar um novo horário para o serviço. <span class="confirmar">[CONFIRMAR COM O MARCONE: prazo de validade desse crédito/reagendamento após falta, se vale uma única vez e se o sinal é aproveitado integralmente.]</span></p>
+
+  <h2>8. Pontualidade</h2>
+  <p>Chegue com alguns minutos de antecedência. Atrasos podem reduzir o tempo da sessão para não prejudicar o cliente seguinte. <span class="confirmar">[CONFIRMAR COM O MARCONE: tolerância máxima de atraso e o que acontece depois dela — sessão encurtada, remarcação ou falta.]</span></p>
+
+  <h2>9. Saúde, contraindicações e sua responsabilidade</h2>
+  <p>Massoterapia não substitui tratamento médico. Para a sua segurança, preencha a ficha de saúde com informações verdadeiras e atualizadas — gestação, hipertensão, lesões, próteses, alergias, problemas circulatórios e qualquer condição relevante — e avise o profissional antes da sessão se algo mudar. Dependendo da condição informada, o profissional pode adaptar a técnica, recomendar outra modalidade ou não realizar o atendimento, orientando você a procurar avaliação médica quando for o caso.</p>
+  <p>Você é responsável pela veracidade das informações prestadas. Omitir uma contraindicação pode causar dano à sua saúde e isenta o profissional pelos efeitos decorrentes da omissão, sem prejuízo dos seus direitos como consumidor.</p>
+
+  <h2>10. Conduta e discrição</h2>
+  <p>O atendimento é estritamente profissional e terapêutico, dentro das modalidades contratadas. Comportamentos inadequados, desrespeitosos ou pedidos fora do escopo do serviço podem encerrar a sessão e a conta, sem devolução do sinal quando a interrupção for causada pelo cliente. Da mesma forma, o profissional mantém discrição sobre o que você compartilhar durante o atendimento, ressalvadas as obrigações legais.</p>
+
+  <h2>11. Preços e disponibilidade</h2>
+  <p>Preços e horários podem ser alterados a qualquer momento para novas reservas; o valor que vale para você é o exibido e confirmado na sua reserva. Em caso de erro evidente de preço ou indisponibilidade por motivo de força maior (doença do profissional, falta de energia, interdição do local), você será avisado e poderá reagendar ou receber de volta o sinal pago.</p>
+
+  <h2>12. Propriedade intelectual</h2>
+  <p>A marca, os textos, as imagens e o sistema de agendamento pertencem aos seus respectivos titulares e não podem ser copiados ou reutilizados sem autorização. O uso do sistema não transfere nenhum direito sobre eles.</p>
+
+  <h2>13. Responsabilidade</h2>
+  <p>Respondemos pela prestação do serviço contratado e pelo funcionamento do sistema de agendamento dentro do razoável. Não respondemos por falhas de terceiros fora do nosso controle — como indisponibilidade do PagBank, do Pix ou da sua conexão —, mas, nesses casos, faremos o possível para reagendar ou estornar valores pagos por sessões não realizadas. Nada nestes termos limita direitos que a lei garante a você como consumidor.</p>
+
+  <h2>14. Dados pessoais</h2>
+  <p>O tratamento dos seus dados pessoais, inclusive os de saúde, segue a <a href="{% url 'politica_privacidade' %}">Política de Privacidade</a>, que faz parte destes termos.</p>
+
+  <h2>15. Alterações e vigência</h2>
+  <p>Estes termos podem ser atualizados. A versão e a data de vigência ficam no topo desta página; mudanças relevantes serão avisadas no sistema ou pelo WhatsApp e valerão para agendamentos feitos depois da publicação, sem prejudicar reservas já confirmadas.</p>
+
+  <h2>16. Lei aplicável e foro</h2>
+  <p>Estes termos são regidos pela lei brasileira. Fica eleito o foro da comarca de <strong>Teresina/PI</strong> para resolver disputas, ressalvado o seu direito de reclamar no foro do seu domicílio quando a lei do consumidor assim garantir.</p>
+
+  <p class="documento-rodape">Dúvidas sobre estes termos: WhatsApp {% if config.whatsapp_contato %}{{ config.whatsapp_contato }}{% else %}(86) 98185-0719{% endif %}. Veja também a <a href="{% url 'politica_privacidade' %}">Política de Privacidade</a>.</p>
+</article>
+{% endblock %}

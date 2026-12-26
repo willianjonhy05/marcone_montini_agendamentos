@@ -52,6 +52,9 @@ class Pedido(models.Model):
         default=StatusPedido.AGUARDANDO_PAGAMENTO,
     )
     aceitou_termos = models.BooleanField(default=False)
+    # Aceite dos Termos de Uso neste pedido (data + versão aceita).
+    aceitou_termos_em = models.DateTimeField(null=True, blank=True)
+    aceitou_termos_versao = models.CharField(max_length=20, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     expira_em = models.DateTimeField(null=True, blank=True)
 
