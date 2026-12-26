@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block titulo %}Pagar sinal via Pix{% endblock %}
+{% block conteudo %}
+<h1>Pague o sinal via Pix</h1>
+<p class="intro">Escaneie o QR Code ou use o Pix copia e cola. A confirmação é automática assim que o pagamento cair — não feche esta página.</p>
+<p>Reserva válida por mais <span class="contagem" id="contagem">--:--</span></p>
+
+<div class="painel qr">
+  {% if pagamento.pix_qr_code_url %}
+    <img src="{{ pagamento.pix_qr_code_url }}" alt="QR Code Pix para pagar o sinal do agendamento">
+  {% endif %}
+  <div class="copia-cola">
+    <input id="copia-cola" type="text" readonly value="{{ pagamento.pix_copia_e_cola }}" aria-label="Pix copia e cola">
+    <button class="botao" type="button" id="copiar">Copiar</button>
+  </div>
+  <p id="status-pix" role="status">Aguardando pagamento…</p>
+</div>
+
+<table class="valores" aria-label="Valores">
+  <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
+  <tr><td>Sinal de 50%</td><td>R$ {{ valores.valor_sinal }}</td></tr>
+  <tr><td>Taxa do Pix <span class="nota">({{ valores.taxa_percentual }}%, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
+  <tr class="total"><td>Total deste Pix</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
+  <tr><td>Restante no dia (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
+</table>
+
+<h2>Horário(s) reservado(s)</h2>
+<div class="lista-itens">
+  {% for item in itens %}
+    <article class="cartao">
+      <div class="item-linha"><strong>{{ item.servico.nome }}</strong>
+      <span class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }}</span></div>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var expiraEm = new Date("{{ pedido.expira_em|date:'c' }}").getTime();
+  var contagem = document.getElementById('contagem');
+  var status = document.getElementById('status-pix');
+  function tick(){
+    var resta = Math.max(0, expiraEm - Date.now());
+    var min = Math.floor(resta/60000), seg = Math.floor((resta%60000)/1000);
+    contagem.textContent = min + ':' + String(seg).padStart(2,'0');
+    if(resta <= 0){ status.textContent = 'O prazo desta reserva acabou. Volte e escolha o horário novamente.'; }
+  }
+  tick(); setInterval(tick, 1000);
+
+  var copiar = document.getElementById('copiar');
+  copiar.addEventListener('click', function(){
+    var campo = document.getElementById('copia-cola');
+    campo.select();
+    if(navigator.clipboard){ navigator.clipboard.writeText(campo.value); }
+    else { document.execCommand('copy'); }
+    copiar.textContent = 'Copiado';
+  });
+
+  function consultar(){
+    fetch("{% url 'status_pagamento_pedido' pedido.codigo_unico %}")
+      .then(function(r){ return r.json(); })
+      .then(function(dados){
+        if(dados.status === 'PAGO_PARCIAL' || dados.status === 'CONCLUIDO' || dados.status === 'PAGAMENTO_TARDIO'){
+          window.location.href = "{% url 'confirmacao_pedido' pedido.codigo_unico %}";
+        } else if(dados.expirado){
+          status.textContent = 'O prazo desta reserva acabou. Se você já pagou, aguarde a confirmação ou fale pelo WhatsApp.';
+        } else {
+          setTimeout(consultar, 4000);
+        }
+      })
+      .catch(function(){ setTimeout(consultar, 6000); });
+  }
+  setTimeout(consultar, 4000);
+})();
+</script>
+{% endblock %}

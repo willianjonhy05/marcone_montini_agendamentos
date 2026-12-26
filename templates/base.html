@@ -1,0 +1,49 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block titulo %}Agendamento{% endblock %} · Marcone Montini</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23262425'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23C6A15B' text-anchor='middle'%3EMM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/agendamento.css' %}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{% url 'home' %}">
+      <span class="monograma" aria-hidden="true">MM</span>
+      <span class="marca-texto">Marcone Montini<small>Massoterapia · Teresina</small></span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a href="{% url 'listar_servicos' %}">Serviços</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'historico_agendamentos' %}">Meus agendamentos</a>
+        <a href="{% url 'meu_perfil' %}">Perfil</a>
+        <form method="post" action="{% url 'logout' %}" class="nav-sair">
+          {% csrf_token %}<button type="submit">Sair</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Entrar</a>
+        <a class="nav-cta" href="{% url 'cadastro_cliente' %}">Criar conta</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="conteudo">
+    {% if messages %}
+      <div class="mensagens" role="status">
+        {% for message in messages %}
+          <p class="mensagem mensagem-{{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    <p>Marcone Montini · Av. Dom Severino, 3116-A, Horto, Teresina/PI</p>
+    <p>Desenvolvido por <a href="https://primeiraclasse.dev.br" rel="noopener">Primeira Classe Desenvolvimento de Sistemas</a></p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

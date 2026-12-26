@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Comprovante de agendamento{% endblock %}
+{% block conteudo %}
+<h1>Comprovante de agendamento</h1>
+<div class="painel">
+  <p><strong>Cliente:</strong> {{ item.pedido.cliente.nome_completo }}</p>
+  <p><strong>Serviço:</strong> {{ item.servico.nome }} ({{ item.servico.duracao_minutos }} min)</p>
+  <p><strong>Quando:</strong> {{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }}</p>
+  <p><strong>Status:</strong> {{ item.get_status_display }}</p>
+  <p><strong>Valor:</strong> R$ {{ item.preco_no_momento }} (sinal de 50% via Pix, restante presencial)</p>
+  {% if config.endereco %}<p><strong>Local:</strong> {{ config.endereco }}</p>{% endif %}
+  <p><strong>Código do pedido:</strong> {{ item.pedido.codigo_unico }}</p>
+</div>
+<div class="acoes"><button class="botao" onclick="window.print()">Imprimir / salvar PDF</button></div>
+{% endblock %}

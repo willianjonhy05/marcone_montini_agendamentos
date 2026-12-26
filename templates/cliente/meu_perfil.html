@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Meu perfil{% endblock %}
+{% block conteudo %}
+<h1>Meu perfil</h1>
+<div class="painel">
+  <p><strong>Nome:</strong> {{ usuario.nome_completo }}</p>
+  <p><strong>E-mail:</strong> {{ usuario.email }}</p>
+  <p><strong>WhatsApp:</strong> {{ usuario.telefone }}</p>
+  {% if usuario.cpf %}<p><strong>CPF:</strong> ***.***.***-{{ usuario.cpf|slice:"-2:" }} <span class="nota">(usado só na cobrança Pix)</span></p>{% endif %}
+  {% if usuario.data_nascimento %}<p><strong>Nascimento:</strong> {{ usuario.data_nascimento|date:"d/m/Y" }}</p>{% endif %}
+  {% if usuario.consentimento_dados_em %}<p><strong>Consentimento de dados (LGPD):</strong> registrado em {{ usuario.consentimento_dados_em|date:"d/m/Y" }}.</p>{% endif %}
+</div>
+<div class="acoes">
+  <a class="botao" href="{% url 'editar_perfil' %}">Editar dados</a>
+  <a class="botao botao-claro" href="{% url 'minha_anamnese' %}">Ficha de saúde</a>
+  <a class="botao botao-claro" href="{% url 'trocar_senha' %}">Trocar senha</a>
+</div>
+{% endblock %}

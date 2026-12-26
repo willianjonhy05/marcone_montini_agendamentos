@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block conteudo %}
+<h1>Entrar</h1>
+<p class="intro">Acesse para agendar e acompanhar seus horários.</p>
+<div class="painel">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="botao botao-dourado" type="submit">Entrar</button>
+  </form>
+</div>
+<p>Ainda não tem conta? <a href="{% url 'cadastro_cliente' %}">Criar conta</a></p>
+{% endblock %}

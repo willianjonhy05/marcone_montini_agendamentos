@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Meus agendamentos{% endblock %}
+{% block conteudo %}
+<h1>Meus agendamentos</h1>
+{% if itens %}
+  <div class="lista-itens">
+    {% for item in itens %}
+      <article class="cartao">
+        <div class="item-linha">
+          <strong>{{ item.servico.nome }}</strong>
+          <span class="selo {% if item.status == 'CONFIRMADO' %}selo-confirmado{% elif item.status == 'AGUARDANDO_PAGAMENTO' %}selo-aguardando{% endif %}">{{ item.get_status_display }}</span>
+        </div>
+        <p class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }} · R$ {{ item.preco_no_momento }}</p>
+        <div class="acoes">
+          <a class="botao botao-claro" href="{% url 'detalhar_agendamento' item.pk %}">Detalhes</a>
+          {% if item.pedido.status == 'EXPIRADO' %}
+            <form method="post" action="{% url 'reativar_pedido_expirado' item.pedido.pk %}">
+              {% csrf_token %}<button class="botao" type="submit">Reativar reserva</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="vazio">Você ainda não tem agendamentos.</p>
+  <p class="acoes"><a class="botao botao-dourado" href="{% url 'listar_servicos' %}">Agendar agora</a></p>
+{% endif %}
+{% endblock %}

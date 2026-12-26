@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Detalhes do agendamento{% endblock %}
+{% block conteudo %}
+<h1>{{ item.servico.nome }}</h1>
+<p><span class="selo {% if item.status == 'CONFIRMADO' %}selo-confirmado{% endif %}">{{ item.get_status_display }}</span></p>
+<div class="painel">
+  <p><strong>Quando:</strong> {{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }} ({{ item.servico.duracao_minutos }} min)</p>
+  <p><strong>Valor:</strong> R$ {{ item.preco_no_momento }} · sinal de 50% via Pix, restante presencial</p>
+  {% if config.endereco %}<p><strong>Local:</strong> {{ config.endereco }}</p>{% endif %}
+  {% if item.observacao_cliente %}<p><strong>Sua observação:</strong> {{ item.observacao_cliente }}</p>{% endif %}
+</div>
+{% if solicitacoes %}
+  <h2>Solicitações de reagendamento</h2>
+  {% for s in solicitacoes %}
+    <p class="mensagem">Novo horário pedido: {{ s.nova_data_hora_inicio|date:"d/m/Y" }} às {{ s.nova_data_hora_inicio|date:"H:i" }} — {{ s.get_status_display }}{% if s.resposta_profissional %}. Resposta: {{ s.resposta_profissional }}{% endif %}</p>
+  {% endfor %}
+{% endif %}
+<div class="acoes">
+  {% if pode_reagendar %}<a class="botao botao-dourado" href="{% url 'solicitar_reagendamento' item.pk %}">Solicitar reagendamento</a>{% endif %}
+  {% if item.status == 'AGUARDANDO_PAGAMENTO' %}<a class="botao botao-dourado" href="{% url 'realizar_pagamento' %}">Pagar sinal via Pix</a>{% endif %}
+  <a class="botao botao-claro" href="{% url 'imprimir_agendamento' item.pk %}">Imprimir / PDF</a>
+  <a class="botao botao-claro" href="{% url 'historico_agendamentos' %}">Voltar</a>
+</div>
+{% endblock %}

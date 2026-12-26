@@ -16,11 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, re_path, include
+
+from core.views.cliente import listar_servicos
 from django.conf.urls.static import static
 from django.views.static import serve
 from django.conf import settings
 
 urlpatterns = [
+    path('', listar_servicos, name='home'),
     path('admin/', admin.site.urls),
     path('autenticacao/', include('core.routes.autenticacao')),
     path('pagamentos/', include('core.routes.pagamentos')),

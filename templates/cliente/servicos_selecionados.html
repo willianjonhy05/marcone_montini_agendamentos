@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Confirmar agendamento{% endblock %}
+{% block conteudo %}
+<h1>Confirmar agendamento</h1>
+{% if pedido and itens %}
+  <div class="lista-itens">
+    {% for item in itens %}
+      <article class="cartao">
+        <div class="item-linha">
+          <strong>{{ item.servico.nome }}</strong>
+          <span class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }}</span>
+        </div>
+        <p>{{ item.servico.duracao_minutos }} min · R$ {{ item.preco_no_momento }}</p>
+        {% if item.observacao_cliente %}<p>Obs.: {{ item.observacao_cliente }}</p>{% endif %}
+        <form method="post" action="{% url 'remover_item_pedido' item.pk %}">
+          {% csrf_token %}
+          <button class="botao botao-claro" type="submit">Remover</button>
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+
+  <table class="valores" aria-label="Valores">
+    <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
+    <tr><td>Sinal de 50% (reserva do horário)</td><td>R$ {{ valores.valor_sinal }}</td></tr>
+    <tr><td>Taxa do Pix <span class="nota">({{ valores.taxa_percentual }}%{% if valores.taxa_fixa %} + R$ {{ valores.taxa_fixa }}{% endif %}, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
+    <tr class="total"><td>Total a pagar agora no Pix</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
+    <tr><td>Restante no dia do atendimento (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
+  </table>
+  <p class="intro">O horário fica reservado por {{ config.tempo_expiracao_pix_minutos }} minutos aguardando o Pix. Se o pagamento não cair nesse prazo, a reserva é liberada.</p>
+
+  {% if not anamnese_preenchida %}
+    <p class="mensagem">Antes do atendimento, preencha a <a href="{% url 'editar_anamnese' %}">ficha rápida de saúde</a> — leva um minuto e ajuda na segurança da sessão.</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'realizar_pagamento' %}">
+    {% csrf_token %}
+    <p>
+      <label for="aceitou_termos">
+        <input type="checkbox" id="aceitou_termos" name="aceitou_termos" required>
+        Li e aceito a política de cancelamento e reagendamento: o sinal garante o horário; reagendamento pelo sistema até {{ config.antecedencia_minima_reagendamento_horas }}h antes, sujeito à aprovação.
+      </label>
+    </p>
+    <div class="acoes">
+      <button class="botao botao-dourado" type="submit">Gerar Pix de R$ {{ valores.valor_cobranca }}</button>
+      <a class="botao botao-claro" href="{% url 'listar_servicos' %}">Adicionar outro serviço</a>
+    </div>
+  </form>
+  <form method="post" action="{% url 'cancelar_pedido_em_aberto' %}" class="acoes">
+    {% csrf_token %}
+    <button class="botao botao-perigo" type="submit">Cancelar esta reserva</button>
+  </form>
+{% else %}
+  <p class="vazio">Você ainda não selecionou nenhum serviço.</p>
+  <p class="acoes"><a class="botao botao-dourado" href="{% url 'listar_servicos' %}">Ver serviços</a></p>
+{% endif %}
+{% endblock %}

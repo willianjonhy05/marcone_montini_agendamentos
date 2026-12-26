@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Serviços e agendamento{% endblock %}
+{% block conteudo %}
+<h1>Agende seu atendimento</h1>
+<p class="intro">Escolha o serviço e o horário. Para confirmar, você paga um sinal de 50% via Pix (com a taxa do Pix acrescida, mostrada antes de pagar) e o restante no dia, presencialmente.</p>
+<div class="chips">
+  <a class="chip {% if not categoria_ativa %}ativo{% endif %}" href="{% url 'listar_servicos' %}">Todos</a>
+  {% for categoria in categorias %}
+    <a class="chip {% if categoria_ativa == categoria.slug %}ativo{% endif %}" href="?categoria={{ categoria.slug }}">{{ categoria.nome }}</a>
+  {% endfor %}
+</div>
+{% for categoria, servicos_categoria in agrupados %}
+  <h2>{{ categoria.nome }}</h2>
+  <div class="grade">
+    {% for servico in servicos_categoria %}
+      <article class="cartao">
+        <h3>{{ servico.nome }}</h3>
+        <p>{{ servico.descricao }}</p>
+        <div class="meta">
+          <span class="preco">R$ {{ servico.preco }}</span>
+          <span class="duracao">{{ servico.duracao_minutos }} min</span>
+        </div>
+        <a class="botao" href="{% url 'adicionar_servico_pedido' servico.pk %}">Agendar</a>
+      </article>
+    {% endfor %}
+  </div>
+{% empty %}
+  <p class="vazio">Nenhum serviço disponível no momento. Fale pelo WhatsApp.</p>
+{% endfor %}
+{% endblock %}

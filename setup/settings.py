@@ -10,24 +10,51 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-from pathlib import Path
 import os
+import sys
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Carrega o .env da raiz (copie .env.example para .env). Variáveis já
+# exportadas no ambiente têm prioridade sobre o arquivo.
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = os.getenv('DEBUG', 'False') == 'True'
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG or 'test' in sys.argv:
+        # Só para desenvolvimento/teste local; nunca em produção.
+        SECRET_KEY = 'django-insecure-apenas-desenvolvimento-local'
+    else:
+        raise ImproperlyConfigured(
+            'SECRET_KEY não definida. Copie .env.example para .env e '
+            'preencha uma chave secreta.'
+        )
 
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG') == 'True'
-
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost').split(',')
+# Quem recebe aviso de Pix em tratamento manual (opcional).
+ADMINS = [
+    ('Admin', email.strip())
+    for email in os.getenv('EMAIL_ADMIN', '').split(',')
+    if email.strip()
+]
 
 
 # Application definition
@@ -86,8 +113,9 @@ DATABASES = {
 }
 
 REST_FRAMEWORK = {
+    # Fechado por padrão: endpoint público precisa declarar AllowAny.
     "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
+        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
     ],
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
@@ -139,6 +167,31 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 AUTH_USER_MODEL = 'core.Usuario'
 
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'listar_servicos'
+LOGOUT_REDIRECT_URL = 'login'
+
+# CORS: só as origens listadas (landing em outro domínio, se houver).
+CORS_ALLOWED_ORIGINS = [
+    origem.strip()
+    for origem in os.getenv(
+        'CORS_ALLOWED_ORIGINS',
+        'http://localhost:3000,http://127.0.0.1:3000,'
+        'http://localhost:5500,http://127.0.0.1:5500',
+    ).split(',')
+    if origem.strip()
+]
+
+# Cookies/HTTPS em produção (webhook e Pix exigem HTTPS público).
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False') == 'True'
+CSRF_TRUSTED_ORIGINS = [
+    origem.strip()
+    for origem in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origem.strip()
+]
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
@@ -149,22 +202,28 @@ MAILERS = {
 }
 
 
+# ---------------------------------------------------------------------------
+# PagBank (Pix) — token NUNCA no código/repo, só no .env do servidor.
+# Sandbox: https://sandbox.api.pagseguro.com (token do Portal do
+# Desenvolvedor). Produção: https://api.pagseguro.com (token da conta do
+# Marcone, após homologação — até 4 dias úteis).
+# ---------------------------------------------------------------------------
 PAGBANK_TOKEN = os.getenv("PAGBANK_TOKEN", "")
 PAGBANK_BASE_URL = os.getenv(
     "PAGBANK_BASE_URL", "https://sandbox.api.pagseguro.com"
 )
 PAGBANK_WEBHOOK_URL = os.getenv("PAGBANK_WEBHOOK_URL", "")
-
-
-# if DEBUG:
-#     CORS_ALLOWED_ORIGINS = [
-#         "http://127.0.0.1:5500",
-#         "http://localhost:5500",
-#         "http://127.0.0.1:3000",
-#         "http://localhost:3000",
-#     ]
-# else:
-#     CORS_ALLOWED_ORIGINS = [
-#         "https://seusite.com.br",
-#         "https://www.seusite.com.br",
-#     ]
+# Reconsultar o pedido na API antes de confirmar pelo webhook.
+PAGBANK_WEBHOOK_RECONSULTAR = (
+    os.getenv("PAGBANK_WEBHOOK_RECONSULTAR", "True") == "True"
+)
+# Taxa do Pix repassada ao cliente (sinal líquido de 50% para o Marcone).
+# A página oficial do Checkout PagBank divulga 1,89% no Pix, com variação
+# por plano/negociação — confira a taxa real no painel da conta dele
+# (Vendas > Taxas e Tarifas) e ajuste aqui.
+PAGBANK_PIX_TAXA_PERCENTUAL = os.getenv("PAGBANK_PIX_TAXA_PERCENTUAL", "1.89")
+PAGBANK_PIX_TAXA_FIXA = os.getenv("PAGBANK_PIX_TAXA_FIXA", "0.00")
+# Minutos que o horário fica reservado aguardando o Pix (seed/config).
+PIX_RESERVA_EXPIRACAO_MINUTOS = int(
+    os.getenv("PIX_RESERVA_EXPIRACAO_MINUTOS", "15")
+)
