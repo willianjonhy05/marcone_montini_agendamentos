@@ -40,11 +40,13 @@ class PerfilProfissionalSerializer(serializers.ModelSerializer):
         source="link_whatsapp",
         read_only=True,
     )
+    foto_url = serializers.SerializerMethodField()
 
     class Meta:
         model = ConfiguracaoSistema
         fields = (
             "nome_profissional",
+            "foto_url",
             "biografia",
             "instagram_arroba",
             "instagram_url",
@@ -53,3 +55,11 @@ class PerfilProfissionalSerializer(serializers.ModelSerializer):
             "endereco",
             "google_maps_url",
         )
+
+    def get_foto_url(self, obj):
+        if not obj.foto:
+            return None
+        request = self.context.get("request")
+        if request:
+            return request.build_absolute_uri(obj.foto.url)
+        return obj.foto.url

@@ -34,5 +34,8 @@ class PerfilProfissionalAPIView(APIView):
 
     def get(self, request):
         config = ConfiguracaoSistema.obter()
-        serializer = PerfilProfissionalSerializer(config)
+        serializer = PerfilProfissionalSerializer(
+            config,
+            context={"request": request},
+        )
         return Response(serializer.data)

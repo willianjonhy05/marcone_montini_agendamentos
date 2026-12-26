@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.html import format_html
 
 from ..models import ConfiguracaoSistema
 
@@ -13,7 +14,7 @@ class ConfiguracaoSistemaAdmin(admin.ModelAdmin):
         "buffer_higienizacao_minutos",
         "antecedencia_minima_reagendamento_horas",
     )
-    readonly_fields = ("link_whatsapp",)
+    readonly_fields = ("link_whatsapp", "foto_preview")
     fieldsets = (
         (
             "Regras de Agendamento e Pix",
@@ -30,6 +31,8 @@ class ConfiguracaoSistemaAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "nome_profissional",
+                    "foto",
+                    "foto_preview",
                     "biografia",
                 )
             },
@@ -56,6 +59,16 @@ class ConfiguracaoSistemaAdmin(admin.ModelAdmin):
             },
         ),
     )
+
+    @admin.display(description="Pré-visualização da foto")
+    def foto_preview(self, obj):
+        if not obj.foto:
+            return "Sem foto cadastrada."
+        return format_html(
+            '<img src="{}" alt="Foto do profissional" '
+            'style="max-height: 160px; border-radius: 8px;" />',
+            obj.foto.url,
+        )
 
     def has_add_permission(self, request):
         return not ConfiguracaoSistema.objects.exists()

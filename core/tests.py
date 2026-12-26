@@ -514,3 +514,49 @@ class DocumentosLegaisTest(BaseAgendamentoTest):
         self.assertTrue(pedido.aceitou_termos)
         self.assertIsNotNone(pedido.aceitou_termos_em)
         self.assertEqual(pedido.aceitou_termos_versao, VERSAO_ACEITE_TERMOS)
+
+
+class PerfilProfissionalFotoTest(BaseAgendamentoTest):
+    """Foto do profissional na API pública /api/profissional/."""
+
+    def test_sem_foto_retorna_foto_url_null(self):
+        resposta = self.client.get(reverse("api_perfil_profissional"))
+
+        self.assertEqual(resposta.status_code, 200)
+        dados = resposta.json()
+        self.assertIn("foto_url", dados)
+        self.assertIsNone(dados["foto_url"])
+        # Compatibilidade: campos anteriores continuam na resposta.
+        self.assertEqual(dados["nome_profissional"], "Marcone Montini")
+        self.assertIn("whatsapp_link", dados)
+
+    def test_com_foto_retorna_url_absoluta(self):
+        import tempfile
+        from io import BytesIO
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        buffer = BytesIO()
+        Image.new("RGB", (10, 10), color=(38, 36, 37)).save(buffer, "PNG")
+        arquivo = SimpleUploadedFile(
+            "marcone.png", buffer.getvalue(), content_type="image/png"
+        )
+
+        with tempfile.TemporaryDirectory() as media_root:
+            with override_settings(MEDIA_ROOT=media_root):
+                config = ConfiguracaoSistema.obter()
+                config.foto = arquivo
+                config.save()
+
+                resposta = self.client.get(reverse("api_perfil_profissional"))
+
+                self.assertEqual(resposta.status_code, 200)
+                foto_url = resposta.json()["foto_url"]
+                self.assertTrue(
+                    foto_url.startswith(
+                        "http://testserver/media/profissional/marcone"
+                    ),
+                    foto_url,
+                )
+                self.assertTrue(foto_url.endswith(".png"), foto_url)

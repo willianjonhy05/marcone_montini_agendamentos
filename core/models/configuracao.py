@@ -28,6 +28,15 @@ class ConfiguracaoSistema(models.Model):
         max_length=120,
         default="Marcone Montini",
     )
+    foto = models.ImageField(
+        upload_to="profissional/",
+        blank=True,
+        null=True,
+        help_text=(
+            "Foto do profissional exibida na Landing Page e enviada na "
+            "resposta da API /api/profissional/ (campo foto_url)."
+        ),
+    )
     biografia = models.TextField(
         blank=True,
         help_text="Biografia exibida na Landing Page.",
