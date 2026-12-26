@@ -1,0 +1,21 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Categorias{% endblock %}
+{% block cabecalho %}Categorias de serviço{% endblock %}
+{% block painel %}
+<div class="acoes"><a class="botao botao-dourado" href="{% url 'painel_categoria_nova' %}">+ Nova categoria</a></div>
+{% include "profissional/_busca.html" with placeholder="Buscar categoria…" %}
+{% if pagina %}
+<div class="tabela-rolavel"><table class="tabela">
+<thead><tr><th>Nome</th><th>Ordem</th><th>Ativa?</th><th>Ações</th></tr></thead>
+<tbody>
+{% for c in pagina %}<tr>
+  <td>{{ c.nome }}</td><td>{{ c.ordem_exibicao }}</td>
+  <td>{% if c.ativo %}Sim{% else %}Não{% endif %}</td>
+  <td class="acoes-celula">
+    <a class="botao botao-claro" href="{% url 'painel_categoria_editar' c.pk %}">Editar</a>
+    <a class="botao botao-perigo" href="{% url 'painel_categoria_excluir' c.pk %}">Apagar</a>
+  </td></tr>{% endfor %}
+</tbody></table></div>
+{% include "profissional/_paginacao.html" %}
+{% else %}<p class="vazio">Nenhuma categoria cadastrada.</p>{% endif %}
+{% endblock %}

@@ -29,6 +29,7 @@ urlpatterns = [
     path('pagamentos/', include('core.routes.pagamentos')),
     path('api/', include('core.routes.api')),
     path('cliente/', include('core.routes.cliente')),
+    path('painel/', include('core.routes.profissional')),
     path('', include('core.routes.legal')),
 ]
 

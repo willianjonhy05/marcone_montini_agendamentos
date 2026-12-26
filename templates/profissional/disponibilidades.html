@@ -1,0 +1,23 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Horários de atendimento{% endblock %}
+{% block cabecalho %}Horários de atendimento{% endblock %}
+{% block painel %}
+<p class="intro">Grade semanal normal. Folgas e feriados você fecha em “Folgas e feriados”.</p>
+<div class="acoes"><a class="botao botao-dourado" href="{% url 'painel_disponibilidade_nova' %}">+ Novo horário</a></div>
+{% include "profissional/_busca.html" with placeholder="Buscar dia da semana…" %}
+{% if pagina %}
+<div class="tabela-rolavel"><table class="tabela">
+<thead><tr><th>Dia</th><th>Horário</th><th>Aberto?</th><th>Ações</th></tr></thead>
+<tbody>
+{% for d in pagina %}<tr>
+  <td>{{ d.get_dia_semana_display }}</td>
+  <td>{{ d.hora_inicio|time:"H:i" }} às {{ d.hora_fim|time:"H:i" }}</td>
+  <td>{% if d.ativo %}Sim{% else %}Não{% endif %}</td>
+  <td class="acoes-celula">
+    <a class="botao botao-claro" href="{% url 'painel_disponibilidade_editar' d.pk %}">Editar</a>
+    <a class="botao botao-perigo" href="{% url 'painel_disponibilidade_excluir' d.pk %}">Apagar</a>
+  </td></tr>{% endfor %}
+</tbody></table></div>
+{% include "profissional/_paginacao.html" %}
+{% else %}<p class="vazio">Nenhum horário cadastrado.</p>{% endif %}
+{% endblock %}

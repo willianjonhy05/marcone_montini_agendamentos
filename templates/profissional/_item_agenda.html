@@ -1,0 +1,38 @@
+<article class="cartao item-agenda">
+  <div class="item-linha">
+    <strong>{{ item.data_hora_inicio|date:"H:i" }}–{{ item.data_hora_fim|date:"H:i" }} · {{ item.servico.nome }}</strong>
+    <span class="selo {% if item.status == 'CONFIRMADO' %}selo-confirmado{% elif item.status == 'AGUARDANDO_PAGAMENTO' %}selo-aguardando{% endif %}">{{ item.get_status_display }}</span>
+  </div>
+  <p class="quando">
+    <a href="{% url 'painel_cliente_detalhe' item.pedido.cliente.pk %}">{{ item.pedido.cliente.nome_completo }}</a>
+    · R$ {{ item.preco_no_momento }}
+    · Sinal: {% if item.sinal_pago %}<strong>pago</strong>{% else %}pendente{% endif %}
+  </p>
+  {% if item.observacao_cliente %}<p class="obs">Obs. do cliente: {{ item.observacao_cliente }}</p>{% endif %}
+  <div class="acoes">
+    {% if item.whatsapp_link %}<a class="botao botao-claro" href="{{ item.whatsapp_link }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+    <a class="botao botao-claro" href="{% url 'painel_cliente_anamnese' item.pedido.cliente.pk %}">Ficha de saúde</a>
+    {% if item.status == 'CONFIRMADO' or item.status == 'EM_REAGENDAMENTO' or item.status == 'NO_SHOW' %}
+      <a class="botao botao-claro" href="{% url 'painel_reagendar' item.pk %}">Reagendar</a>
+    {% endif %}
+    {% if item.status == 'CONFIRMADO' or item.status == 'EM_REAGENDAMENTO' %}
+      <form method="post" action="{% url 'painel_concluir' item.pk %}" class="form-inline">
+        {% csrf_token %}
+        <label class="sr-only" for="metodo-{{ item.pk }}">Restante pago em</label>
+        <select id="metodo-{{ item.pk }}" name="metodo_restante">
+          <option value="PIX">Restante no Pix</option>
+          <option value="DINHEIRO">Restante em dinheiro</option>
+          <option value="CARTAO_DEBITO">Restante no débito</option>
+          <option value="CARTAO_CREDITO">Restante no crédito</option>
+        </select>
+        <button class="botao botao-dourado" type="submit">Concluir</button>
+      </form>
+      <form method="post" action="{% url 'painel_falta' item.pk %}" class="form-inline">
+        {% csrf_token %}<button class="botao botao-claro" type="submit">Faltou</button>
+      </form>
+    {% endif %}
+    {% if item.status == 'CONFIRMADO' or item.status == 'EM_REAGENDAMENTO' or item.status == 'AGUARDANDO_PAGAMENTO' %}
+      <a class="botao botao-perigo" href="{% url 'painel_cancelar' item.pk %}">Cancelar</a>
+    {% endif %}
+  </div>
+</article>

@@ -1,0 +1,30 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}{{ cliente.nome_completo }}{% endblock %}
+{% block cabecalho %}{{ cliente.nome_completo }}{% endblock %}
+{% block painel %}
+<div class="cartao">
+  <p><strong>Telefone/WhatsApp:</strong> {{ cliente.telefone }}
+     {% if whatsapp_link %}· <a href="{{ whatsapp_link }}" target="_blank" rel="noopener">Abrir WhatsApp</a>{% endif %}</p>
+  <p><strong>E-mail:</strong> {{ cliente.email }}</p>
+  {% if cliente.data_nascimento %}<p><strong>Nascimento:</strong> {{ cliente.data_nascimento|date:"d/m/Y" }}</p>{% endif %}
+  <p><strong>Cliente desde:</strong> {{ cliente.criado_em|date:"d/m/Y" }}</p>
+  <p><strong>Sinais pagos (líquido):</strong> R$ {{ sinais_pagos }} ·
+     <strong>Atendimentos concluídos (total):</strong> R$ {{ total_concluido }}</p>
+  <div class="acoes">
+    <a class="botao botao-dourado" href="{% url 'painel_cliente_anamnese' cliente.pk %}">Ficha de saúde{% if not tem_anamnese %} (não preenchida){% endif %}</a>
+    <a class="botao botao-claro" href="{% url 'painel_clientes' %}">Voltar aos clientes</a>
+  </div>
+</div>
+<h2>Histórico de agendamentos</h2>
+{% if itens %}
+<div class="lista-itens">
+{% for item in itens %}
+  <article class="cartao"><div class="item-linha">
+    <strong>{{ item.data_hora_inicio|date:"d/m/Y H:i" }} · {{ item.servico.nome }}</strong>
+    <span class="selo {% if item.status == 'CONFIRMADO' %}selo-confirmado{% endif %}">{{ item.get_status_display }}</span></div>
+    <p class="quando">R$ {{ item.preco_no_momento }} · Sinal: {% if item.sinal_pago %}pago{% else %}pendente{% endif %}</p>
+  </article>
+{% endfor %}
+</div>
+{% else %}<p class="vazio">Este cliente ainda não agendou.</p>{% endif %}
+{% endblock %}

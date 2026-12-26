@@ -36,7 +36,7 @@ def login_view(request):
     """Autenticação de clientes e profissional por e-mail."""
     if request.user.is_authenticated:
         if request.user.eh_profissional:
-            return redirect("admin:index")
+            return redirect("painel_dashboard")
         return redirect("listar_servicos")
 
     next_url = request.GET.get("next") or request.POST.get("next") or ""
@@ -55,7 +55,7 @@ def login_view(request):
                 return redirect(next_url)
 
             if usuario.eh_profissional:
-                return redirect("admin:index")
+                return redirect("painel_dashboard")
             return redirect("listar_servicos")
     else:
         form = LoginForm(request=request)

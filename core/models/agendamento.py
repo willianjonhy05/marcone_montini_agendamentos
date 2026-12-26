@@ -130,6 +130,8 @@ class ItemAgendamento(models.Model):
         choices=StatusItem.choices,
         default=StatusItem.AGUARDANDO_PAGAMENTO,
     )
+    motivo_cancelamento = models.TextField(blank=True)
+    cancelado_em = models.DateTimeField(null=True, blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 

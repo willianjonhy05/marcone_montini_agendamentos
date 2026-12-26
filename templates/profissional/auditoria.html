@@ -1,0 +1,17 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Histórico de ações{% endblock %}
+{% block cabecalho %}Histórico de ações do painel{% endblock %}
+{% block painel %}
+{% if pagina %}
+<div class="tabela-rolavel"><table class="tabela">
+<thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th></tr></thead>
+<tbody>
+{% for r in pagina %}<tr>
+  <td>{{ r.criado_em|date:"d/m/Y H:i" }}</td>
+  <td>{{ r.usuario.nome_completo|default:"—" }}</td>
+  <td>{{ r.acao }}</td><td>{{ r.descricao }}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% include "profissional/_paginacao.html" %}
+{% else %}<p class="vazio">Nenhuma ação registrada ainda.</p>{% endif %}
+{% endblock %}

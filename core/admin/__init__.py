@@ -1,3 +1,4 @@
+from .auditoria import RegistroAcaoPainelAdmin
 from .agenda import BloqueioAgendaAdmin, DisponibilidadePadraoAdmin
 from .agendamento import (
     ItemAgendamentoAdmin,
@@ -21,4 +22,5 @@ __all__ = [
     "ItemAgendamentoAdmin",
     "SolicitacaoReagendamentoAdmin",
     "PagamentoAdmin",
+    "RegistroAcaoPainelAdmin",
 ]

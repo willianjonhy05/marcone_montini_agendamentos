@@ -1,0 +1,23 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Serviços{% endblock %}
+{% block cabecalho %}Serviços{% endblock %}
+{% block painel %}
+<div class="acoes"><a class="botao botao-dourado" href="{% url 'painel_servico_novo' %}">+ Novo serviço</a></div>
+{% include "profissional/_busca.html" with placeholder="Buscar serviço ou categoria…" %}
+{% if pagina %}
+<div class="tabela-rolavel"><table class="tabela">
+<thead><tr><th>Serviço</th><th>Categoria</th><th>Preço</th><th>Duração</th><th>No site?</th><th>Ativo?</th><th>Ações</th></tr></thead>
+<tbody>
+{% for s in pagina %}<tr>
+  <td>{{ s.nome }}</td><td>{{ s.categoria.nome }}</td>
+  <td>R$ {{ s.preco }}</td><td>{{ s.duracao_minutos }} min</td>
+  <td>{% if s.exibir_publicamente %}Sim{% else %}Só WhatsApp{% endif %}</td>
+  <td>{% if s.ativo %}Sim{% else %}Não{% endif %}</td>
+  <td class="acoes-celula">
+    <a class="botao botao-claro" href="{% url 'painel_servico_editar' s.pk %}">Editar</a>
+    <a class="botao botao-perigo" href="{% url 'painel_servico_excluir' s.pk %}">Apagar</a>
+  </td></tr>{% endfor %}
+</tbody></table></div>
+{% include "profissional/_paginacao.html" %}
+{% else %}<p class="vazio">Nenhum serviço cadastrado.</p>{% endif %}
+{% endblock %}

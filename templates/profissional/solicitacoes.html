@@ -1,0 +1,26 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Pedidos de reagendamento{% endblock %}
+{% block cabecalho %}Pedidos de reagendamento{% endblock %}
+{% block painel %}
+{% if pagina %}
+<div class="lista-itens">
+{% for s in pagina %}
+  <article class="cartao">
+    <p><strong>{{ s.item_agendamento.pedido.cliente.nome_completo }}</strong> ·
+       {{ s.item_agendamento.servico.nome }}</p>
+    <p class="quando">De {{ s.item_agendamento.data_hora_inicio|date:"d/m/Y H:i" }}
+       para <strong>{{ s.nova_data_hora_inicio|date:"d/m/Y H:i" }}</strong>
+       · pedido em {{ s.criado_em|date:"d/m/Y H:i" }}</p>
+    {% if s.motivo %}<p class="obs">Motivo: {{ s.motivo }}</p>{% endif %}
+    <div class="acoes">
+      <form method="post" action="{% url 'painel_aprovar_reagendamento' s.pk %}" class="form-inline">
+        {% csrf_token %}<button class="botao botao-dourado" type="submit">Aprovar</button>
+      </form>
+      <a class="botao botao-perigo" href="{% url 'painel_recusar_reagendamento' s.pk %}">Recusar</a>
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% include "profissional/_paginacao.html" %}
+{% else %}<p class="vazio">Nenhum pedido de reagendamento aguardando.</p>{% endif %}
+{% endblock %}

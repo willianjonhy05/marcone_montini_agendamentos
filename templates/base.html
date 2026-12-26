@@ -18,6 +18,7 @@
     <nav class="nav" aria-label="Principal">
       <a href="{% url 'listar_servicos' %}">Serviços</a>
       {% if user.is_authenticated %}
+        {% if user.is_superuser %}<a href="{% url 'painel_dashboard' %}">Painel</a>{% endif %}
         <a href="{% url 'historico_agendamentos' %}">Meus agendamentos</a>
         <a href="{% url 'meu_perfil' %}">Perfil</a>
         <form method="post" action="{% url 'logout' %}" class="nav-sair">

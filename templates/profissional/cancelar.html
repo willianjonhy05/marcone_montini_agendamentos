@@ -1,0 +1,19 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Cancelar agendamento{% endblock %}
+{% block cabecalho %}Cancelar agendamento{% endblock %}
+{% block painel %}
+<div class="cartao">
+  <p><strong>{{ item.servico.nome }}</strong> · {{ item.pedido.cliente.nome_completo }}</p>
+  <p class="quando">{{ item.data_hora_inicio|date:"d/m/Y H:i" }} · R$ {{ item.preco_no_momento }}</p>
+  <p>Se o sinal já foi pago, ele vai para a fila “Pagamentos pendentes” para
+     você definir o destino (reembolso ou crédito). Nada é reembolsado sozinho.</p>
+</div>
+<form method="post" class="cartao formulario-painel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="acoes">
+    <button class="botao botao-perigo" type="submit">Cancelar agendamento</button>
+    <a class="botao botao-claro" href="{% url 'painel_agenda_dia' %}">Voltar</a>
+  </div>
+</form>
+{% endblock %}

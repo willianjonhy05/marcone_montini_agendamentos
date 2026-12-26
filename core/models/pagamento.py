@@ -1,5 +1,7 @@
 from django.db import models
 
+from django.conf import settings
+
 from .agendamento import Pedido
 
 
@@ -73,6 +75,16 @@ class Pagamento(models.Model):
     pix_qr_code_url = models.URLField(blank=True)
     payload_webhook = models.JSONField(null=True, blank=True)
     pago_em = models.DateTimeField(null=True, blank=True)
+    # Desfecho quando o pagamento cai em TRATAMENTO_MANUAL (painel).
+    resolucao_manual = models.TextField(blank=True)
+    resolvido_em = models.DateTimeField(null=True, blank=True)
+    resolvido_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="pagamentos_resolvidos",
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:

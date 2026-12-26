@@ -1,0 +1,19 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Configurações{% endblock %}
+{% block cabecalho %}Configurações e dados do profissional{% endblock %}
+{% block painel %}
+{% if config.foto %}<p><img src="{{ config.foto.url }}" alt="Foto atual do profissional" class="foto-preview"></p>{% endif %}
+<form method="post" enctype="multipart/form-data" class="cartao formulario-painel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="acoes"><button class="botao botao-dourado" type="submit">Salvar configurações</button></div>
+</form>
+<div class="cartao">
+  <h2>Taxa do Pix (somente leitura)</h2>
+  <p>Taxa percentual configurada: <strong>{{ taxa_pix_percentual }}%</strong> ·
+     taxa fixa: <strong>R$ {{ taxa_pix_fixa }}</strong>.</p>
+  <p class="quando">A taxa é acrescida ao sinal cobrado do cliente. Para mudar,
+  ajuste no arquivo de ambiente (.env) do servidor — não é editável por esta tela
+  por segurança.</p>
+</div>
+{% endblock %}

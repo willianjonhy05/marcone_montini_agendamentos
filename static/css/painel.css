@@ -1,0 +1,49 @@
+/* Painel do profissional — complementa agendamento.css (mesma identidade). */
+.painel-prof{max-width:100%}
+.painel-topo{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}
+.busca-global{display:flex;gap:.5rem;flex:1 1 280px;max-width:460px}
+.busca-global input{flex:1}
+.painel-nav{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0 1.4rem;
+  border-bottom:1px solid var(--linha);padding-bottom:.9rem}
+.painel-nav a{border:1px solid var(--linha);background:#fff;border-radius:999px;
+  padding:.35rem .85rem;text-decoration:none;color:var(--grafite);font-size:.9rem}
+.painel-nav a:hover{border-color:var(--dourado);color:var(--dourado-escuro)}
+.grade-resumo{display:grid;gap:1rem;grid-template-columns:1fr 1fr;margin:1rem 0}
+@media(min-width:760px){.grade-resumo{grid-template-columns:repeat(4,1fr)}}
+.resumo{display:flex;flex-direction:column;gap:.25rem}
+.resumo span{color:var(--suave);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.resumo strong{font-family:Georgia,serif;font-size:1.8rem;color:var(--grafite)}
+.resumo-alerta{border-color:var(--dourado);box-shadow:inset 0 0 0 1px var(--dourado)}
+.tabela-rolavel{overflow-x:auto;background:#fff;border:1px solid var(--linha);border-radius:var(--raio)}
+.tabela{border-collapse:collapse;width:100%;min-width:560px}
+.tabela th,.tabela td{padding:.65rem .8rem;text-align:left;border-bottom:1px solid var(--linha);
+  vertical-align:top;font-size:.95rem}
+.tabela th{background:var(--marfim-2);color:var(--grafite);font-weight:600}
+.tabela tr:last-child td{border-bottom:0}
+.acoes-celula{white-space:nowrap}
+.acoes-celula .botao{padding:.3rem .7rem;font-size:.88rem}
+.busca-lista{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.busca-lista input{flex:1 1 220px}
+.painel-prof input[type="search"],.painel-prof input[type="date"],
+.painel-prof input[type="time"],.painel-prof input[type="text"],
+.painel-prof input[type="email"],.painel-prof input[type="url"],
+.painel-prof input[type="number"],.painel-prof select,.painel-prof textarea{
+  font:inherit;padding:.55rem .7rem;border:1px solid var(--linha);
+  border-radius:10px;background:#fff;color:var(--texto);max-width:100%}
+.formulario-painel p{margin:.9rem 0}
+.formulario-painel label{display:block;font-weight:600;color:var(--grafite);margin-bottom:.3rem}
+.formulario-painel input:not([type="checkbox"]),.formulario-painel select,
+.formulario-painel textarea{width:100%}
+.formulario-painel .helptext{color:var(--suave);font-size:.85rem}
+.paginacao{display:flex;gap:1rem;align-items:center;justify-content:center;margin:1.2rem 0}
+.form-inline{display:inline-flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.item-agenda .obs{color:var(--suave)}
+.ficha{list-style:none;padding:0;margin:.5rem 0}
+.ficha li{padding:.45rem 0;border-bottom:1px solid var(--linha)}
+.ficha li:last-child{border-bottom:0}
+.foto-preview{max-width:180px;border-radius:var(--raio);border:1px solid var(--linha)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media print{
+  .topo,.rodape,.painel-nav,.busca-global,.nao-imprimir,.acoes{display:none!important}
+  body{background:#fff}
+}

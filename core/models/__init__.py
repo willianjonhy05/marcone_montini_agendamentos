@@ -1,3 +1,4 @@
+from .auditoria import RegistroAcaoPainel
 from .agenda import BloqueioAgenda, DisponibilidadePadrao, TravaAgenda
 from .agendamento import ItemAgendamento, Pedido, SolicitacaoReagendamento
 from .configuracao import ConfiguracaoSistema
@@ -19,4 +20,5 @@ __all__ = [
     "Pagamento",
     "EventoWebhook",
     "TravaAgenda",
+    "RegistroAcaoPainel",
 ]

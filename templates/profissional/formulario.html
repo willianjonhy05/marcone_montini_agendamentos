@@ -1,0 +1,13 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}{{ titulo }}{% endblock %}
+{% block cabecalho %}{{ titulo }}{% endblock %}
+{% block painel %}
+<form method="post" enctype="multipart/form-data" class="cartao formulario-painel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="acoes">
+    <button class="botao botao-dourado" type="submit">Salvar</button>
+    <a class="botao botao-claro" href="{{ voltar_url }}">Voltar</a>
+  </div>
+</form>
+{% endblock %}

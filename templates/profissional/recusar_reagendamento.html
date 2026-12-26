@@ -1,0 +1,20 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Recusar reagendamento{% endblock %}
+{% block cabecalho %}Recusar pedido de reagendamento{% endblock %}
+{% block painel %}
+<div class="cartao">
+  <p><strong>{{ solicitacao.item_agendamento.pedido.cliente.nome_completo }}</strong> ·
+     {{ solicitacao.item_agendamento.servico.nome }}</p>
+  <p class="quando">Queria mudar de {{ solicitacao.item_agendamento.data_hora_inicio|date:"d/m/Y H:i" }}
+     para {{ solicitacao.nova_data_hora_inicio|date:"d/m/Y H:i" }}.
+     Recusando, o horário original continua valendo.</p>
+</div>
+<form method="post" class="cartao formulario-painel">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <div class="acoes">
+    <button class="botao botao-perigo" type="submit">Recusar pedido</button>
+    <a class="botao botao-claro" href="{% url 'painel_solicitacoes' %}">Voltar</a>
+  </div>
+</form>
+{% endblock %}

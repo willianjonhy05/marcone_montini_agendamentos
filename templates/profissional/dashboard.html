@@ -1,0 +1,46 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Início{% endblock %}
+{% block cabecalho %}Olá! Resumo de {{ hoje|date:"d/m/Y" }}{% endblock %}
+{% block painel %}
+<section class="grade-resumo">
+  <article class="cartao resumo"><span>Atendimentos hoje</span><strong>{{ itens_hoje|length }}</strong>
+    <a href="{% url 'painel_agenda_dia' %}">Ver agenda do dia</a></article>
+  <article class="cartao resumo"><span>Sinais recebidos hoje</span><strong>R$ {{ sinais_hoje }}</strong>
+    <small>Na semana: R$ {{ sinais_semana }}</small></article>
+  <article class="cartao resumo {% if pendentes_reagendamento %}resumo-alerta{% endif %}"><span>Pedidos de reagendamento</span><strong>{{ pendentes_reagendamento }}</strong>
+    <a href="{% url 'painel_solicitacoes' %}">Ver pedidos</a></article>
+  <article class="cartao resumo {% if pendentes_manual %}resumo-alerta{% endif %}"><span>Pagamentos para resolver</span><strong>{{ pendentes_manual }}</strong>
+    <a href="{% url 'painel_tratamento_manual' %}">Resolver</a></article>
+</section>
+
+<h2>Hoje</h2>
+{% if itens_hoje %}
+  <div class="lista-itens">{% for item in itens_hoje %}{% include "profissional/_item_agenda.html" %}{% endfor %}</div>
+{% else %}
+  <p class="vazio">Nenhum atendimento hoje.</p>
+{% endif %}
+
+<h2>Próximos atendimentos</h2>
+{% if proximos %}
+  <div class="lista-itens">
+  {% for item in proximos %}
+    <article class="cartao"><div class="item-linha">
+      <strong>{{ item.data_hora_inicio|date:"d/m H:i" }} · {{ item.servico.nome }}</strong>
+      <span class="selo selo-confirmado">{{ item.get_status_display }}</span></div>
+      <p class="quando">{{ item.pedido.cliente.nome_completo }} · Sinal: {% if item.sinal_pago %}pago{% else %}pendente{% endif %}</p>
+    </article>
+  {% endfor %}
+  </div>
+{% else %}<p class="vazio">Nenhum atendimento futuro confirmado.</p>{% endif %}
+
+{% if reservas_expirando %}
+<h2>Reservas aguardando Pix</h2>
+<div class="lista-itens">
+{% for pedido in reservas_expirando %}
+  <article class="cartao"><p><strong>{{ pedido.cliente.nome_completo }}</strong> ·
+  reserva expira às {{ pedido.expira_em|date:"H:i" }} de {{ pedido.expira_em|date:"d/m" }} ·
+  sinal de R$ {{ pedido.valor_sinal }}</p></article>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

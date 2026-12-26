@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}{% block titulo_painel %}Painel{% endblock %}{% endblock %}
+{% block conteudo %}
+<link rel="stylesheet" href="{% static 'css/painel.css' %}">
+<div class="painel-prof">
+  <div class="painel-topo">
+    <h1>{% block cabecalho %}Painel do profissional{% endblock %}</h1>
+    <form method="get" action="{% url 'painel_clientes' %}" class="busca-global" role="search">
+      <input type="search" name="q" placeholder="Buscar cliente (nome, telefone, e-mail)" aria-label="Buscar cliente">
+      <button class="botao botao-claro" type="submit">Buscar</button>
+    </form>
+  </div>
+  <nav class="painel-nav" aria-label="Painel">
+    <a href="{% url 'painel_dashboard' %}">Início</a>
+    <a href="{% url 'painel_agenda_dia' %}">Agenda do dia</a>
+    <a href="{% url 'painel_agenda_semana' %}">Semana</a>
+    <a href="{% url 'painel_solicitacoes' %}">Reagendamentos</a>
+    <a href="{% url 'painel_tratamento_manual' %}">Pagamentos pendentes</a>
+    <a href="{% url 'painel_clientes' %}">Clientes</a>
+    <a href="{% url 'painel_servicos' %}">Serviços</a>
+    <a href="{% url 'painel_categorias' %}">Categorias</a>
+    <a href="{% url 'painel_disponibilidades' %}">Horários</a>
+    <a href="{% url 'painel_bloqueios' %}">Folgas e feriados</a>
+    <a href="{% url 'painel_configuracao' %}">Configurações</a>
+    <a href="{% url 'painel_auditoria' %}">Histórico de ações</a>
+  </nav>
+  {% block painel %}{% endblock %}
+</div>
+{% endblock %}

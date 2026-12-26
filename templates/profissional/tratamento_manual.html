@@ -1,0 +1,22 @@
+{% extends "profissional/base_painel.html" %}
+{% block titulo_painel %}Pagamentos pendentes{% endblock %}
+{% block cabecalho %}Pagamentos para resolver{% endblock %}
+{% block painel %}
+<p class="intro">Pagamentos que precisam da sua decisão: Pix pago fora do prazo,
+valor diferente ou sinal de agendamento cancelado. Resolva com o cliente
+(reembolso, crédito ou reagendamento) e registre o desfecho aqui.</p>
+{% if pagina %}
+<div class="tabela-rolavel"><table class="tabela">
+<thead><tr><th>Cliente</th><th>Valor cobrado</th><th>Sinal líquido</th><th>Quando</th><th>Situação</th><th>Ações</th></tr></thead>
+<tbody>
+{% for p in pagina %}<tr>
+  <td><a href="{% url 'painel_cliente_detalhe' p.pedido.cliente.pk %}">{{ p.pedido.cliente.nome_completo }}</a></td>
+  <td>R$ {{ p.valor }}</td><td>R$ {{ p.valor_sinal_liquido }}</td>
+  <td>{{ p.pago_em|date:"d/m/Y H:i"|default:"—" }}</td>
+  <td>{{ p.resolucao_manual|default:"Aguardando decisão" }}</td>
+  <td class="acoes-celula"><a class="botao botao-dourado" href="{% url 'painel_resolver_manual' p.pk %}">Resolver</a></td>
+</tr>{% endfor %}
+</tbody></table></div>
+{% include "profissional/_paginacao.html" %}
+{% else %}<p class="vazio">Nenhum pagamento aguardando decisão. 🎉</p>{% endif %}
+{% endblock %}
