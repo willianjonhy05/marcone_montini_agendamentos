@@ -311,7 +311,7 @@ LOGGING = {
 # /pagamentos/webhook/asaas/ com um authToken forte (32+ caracteres,
 # diferente da chave de API), repetido aqui em ASAAS_WEBHOOK_TOKEN.
 # ---------------------------------------------------------------------------
-ASAAS_API_KEY = os.getenv("ASAAS_API_KEY", "")
+ASAAS_API_KEY = os.getenv("ASAAS_API_KEY")
 ASAAS_BASE_URL = os.getenv(
     "ASAAS_BASE_URL", "https://api-sandbox.asaas.com/v3"
 )

@@ -73,9 +73,26 @@ def _requisitar(metodo: str, caminho: str, **kwargs) -> dict:
     except (requests.RequestException, ValueError) as exc:
         raise AsaasError(f"Falha ao conectar com o Asaas: {exc}") from exc
     if response.status_code not in (200, 201):
-        # Sem ecoar o corpo da resposta: pode conter dado do cliente.
+        # Mostra só code/description de errors[] (o detalhe que o Asaas
+        # devolve para diagnosticar), com sequências longas de dígitos
+        # mascaradas para não vazar CPF/telefone que venha na mensagem.
+        detalhe = ""
+        erros = dados.get("errors") if isinstance(dados, dict) else None
+        if isinstance(erros, list):
+            partes = []
+            for erro in erros[:3]:
+                if not isinstance(erro, dict):
+                    continue
+                codigo = str(erro.get("code") or "").strip()
+                descricao = str(erro.get("description") or "").strip()
+                descricao = re.sub(r"\d[\d.\-/ ]{5,}\d", "***", descricao)
+                if codigo or descricao:
+                    partes.append(f"{codigo}: {descricao}".strip(": "))
+            if partes:
+                detalhe = " Detalhe: " + "; ".join(partes)[:300]
         raise AsaasError(
             f"Erro Asaas ({response.status_code}) em {metodo} {caminho}."
+            f"{detalhe}"
         )
     return dados
 
@@ -198,7 +215,19 @@ def criar_cobranca_pix_asaas(pedido: Pedido) -> Pagamento:
     if not gateway_id:
         raise AsaasError("Asaas não retornou o ID da cobrança.")
 
-    qr = _requisitar("GET", f"/payments/{gateway_id}/pixQrCode")
+    try:
+        qr = _requisitar("GET", f"/payments/{gateway_id}/pixQrCode")
+    except AsaasError:
+        # Sem QR Code a cobrança não é pagável pelo cliente e nenhum
+        # Pagamento local foi criado. Apaga a cobrança no Asaas para a
+        # próxima tentativa gerar uma nova (ex.: depois de cadastrar a
+        # chave Pix na conta, cobranças antigas não se corrigem) em vez
+        # de reaproveitar esta pelo externalReference e repetir o erro.
+        try:
+            _requisitar("DELETE", f"/payments/{gateway_id}")
+        except AsaasError:
+            pass
+        raise
     encoded_image = qr.get("encodedImage") or ""
     qr_code_data_uri = (
         f"data:image/png;base64,{encoded_image}" if encoded_image else ""
