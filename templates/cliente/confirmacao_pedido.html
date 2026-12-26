@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block titulo %}Confirmação do agendamento{% endblock %}
+{% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
 {% if pedido.status == 'PAGO_PARCIAL' or pedido.status == 'CONCLUIDO' %}
   <h1>Agendamento confirmado</h1>
@@ -16,7 +17,7 @@
   {% for item in itens %}
     <article class="cartao">
       <div class="item-linha"><strong>{{ item.servico.nome }}</strong>
-      <span class="selo {% if item.status == 'CONFIRMADO' %}selo-confirmado{% endif %}">{{ item.get_status_display }}</span></div>
+      {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}</div>
       <p class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }} · {{ item.servico.duracao_minutos }} min</p>
     </article>
   {% endfor %}

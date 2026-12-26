@@ -1,7 +1,7 @@
 <article class="cartao item-agenda">
   <div class="item-linha">
     <strong>{{ item.data_hora_inicio|date:"H:i" }}–{{ item.data_hora_fim|date:"H:i" }} · {{ item.servico.nome }}</strong>
-    <span class="selo {% if item.status == 'CONFIRMADO' %}selo-confirmado{% elif item.status == 'AGUARDANDO_PAGAMENTO' %}selo-aguardando{% endif %}">{{ item.get_status_display }}</span>
+    {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}
   </div>
   <p class="quando">
     <a href="{% url 'painel_cliente_detalhe' item.pedido.cliente.pk %}">{{ item.pedido.cliente.nome_completo }}</a>

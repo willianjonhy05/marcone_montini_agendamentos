@@ -6,12 +6,12 @@
 {% include "profissional/_busca.html" with placeholder="Buscar categoria…" %}
 {% if pagina %}
 <div class="tabela-rolavel"><table class="tabela">
-<thead><tr><th>Nome</th><th>Ordem</th><th>Ativa?</th><th>Ações</th></tr></thead>
+<thead><tr><th>Nome</th><th>Ordem</th><th>Ativa?</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for c in pagina %}<tr>
-  <td>{{ c.nome }}</td><td>{{ c.ordem_exibicao }}</td>
-  <td>{% if c.ativo %}Sim{% else %}Não{% endif %}</td>
-  <td class="acoes-celula">
+  <td data-label="Nome">{{ c.nome }}</td><td data-label="Ordem">{{ c.ordem_exibicao }}</td>
+  <td data-label="Ativa?">{% if c.ativo %}Sim{% else %}Não{% endif %}</td>
+  <td class="acoes-celula" data-label="Ações">
     <a class="botao botao-claro" href="{% url 'painel_categoria_editar' c.pk %}">Editar</a>
     <a class="botao botao-perigo" href="{% url 'painel_categoria_excluir' c.pk %}">Apagar</a>
   </td></tr>{% endfor %}
