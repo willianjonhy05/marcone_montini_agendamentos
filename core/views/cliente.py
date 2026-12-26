@@ -1,10 +1,10 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, require_GET
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.http import JsonResponse
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from ..forms import (
     AdicionarServicoForm,
@@ -22,8 +22,14 @@ from ..models import (
     Servico,
     SolicitacaoReagendamento,
 )
-from ..services.agenda import verificar_horario_disponivel, listar_horarios_livres
+from ..services.agenda import (
+    expirar_pedidos_vencidos,
+    listar_horarios_livres,
+    trava_agenda,
+    verificar_horario_disponivel,
+)
 from ..services.pagbank import PagBankError, criar_cobranca_pix_pagbank
+from ..services.pix import calcular_valores_pix
 
 from datetime import timedelta, datetime
 
@@ -46,8 +52,18 @@ def _obter_pedido_em_aberto(usuario):
         pedido.itens.filter(
             status=ItemAgendamento.StatusItem.AGUARDANDO_PAGAMENTO
         ).update(status=ItemAgendamento.StatusItem.CANCELADO)
+        pedido.pagamentos.filter(
+            status=Pagamento.StatusPagamento.PENDENTE
+        ).update(status=Pagamento.StatusPagamento.EXPIRADO)
         return None
     return pedido
+
+
+def _expirar_cobrancas_pendentes(pedido):
+    """Valor mudou (item entrou/saiu): cobrança antiga não vale mais."""
+    pedido.pagamentos.filter(
+        status=Pagamento.StatusPagamento.PENDENTE
+    ).update(status=Pagamento.StatusPagamento.EXPIRADO)
 
 
 # ---------------------------------------------------------------------------
@@ -55,23 +71,35 @@ def _obter_pedido_em_aberto(usuario):
 # ---------------------------------------------------------------------------
 def listar_servicos(request):
     """Lista todas as categorias e serviços ativos."""
-    categorias = (
-        CategoriaServico.objects.filter(ativo=True)
-        .prefetch_related("servicos")
-        .order_by("ordem_exibicao", "nome")
-    )
+    # Só serviços expostos publicamente (terapias quentes ficam fora até
+    # o interruptor exibir_publicamente ser ligado no admin).
+    servicos = Servico.objects.filter(
+        ativo=True, categoria__ativo=True, exibir_publicamente=True
+    ).select_related("categoria")
     categoria_slug = request.GET.get("categoria")
-    servicos = Servico.objects.filter(ativo=True, categoria__ativo=True)
     if categoria_slug:
         servicos = servicos.filter(categoria__slug=categoria_slug)
+
+    categorias = CategoriaServico.objects.filter(
+        ativo=True, servicos__in=servicos
+    ).distinct().order_by("ordem_exibicao", "nome")
+    agrupados = [
+        (
+            categoria,
+            [s for s in servicos if s.categoria_id == categoria.pk],
+        )
+        for categoria in categorias
+    ]
 
     return render(
         request,
         "cliente/servicos.html",
         {
             "categorias": categorias,
-            "servicos": servicos.select_related("categoria"),
+            "agrupados": agrupados,
+            "servicos": servicos,
             "categoria_ativa": categoria_slug,
+            "config": ConfiguracaoSistema.obter(),
         },
     )
 
@@ -83,32 +111,36 @@ def listar_servicos(request):
 @require_http_methods(["GET", "POST"])
 def adicionar_servico_pedido(request, servico_id):
     """Permite escolher data/hora e observação e incluir no pedido atual."""
-    servico = get_object_or_404(Servico, pk=servico_id, ativo=True)
+    servico = get_object_or_404(
+        Servico, pk=servico_id, ativo=True, exibir_publicamente=True
+    )
 
     if request.method == "POST":
         form = AdicionarServicoForm(request.POST)
         if form.is_valid():
             data_hora_inicio = form.cleaned_data["data_hora_inicio"]
-            disponivel, erro = verificar_horario_disponivel(
-                data_hora_inicio=data_hora_inicio,
-                duracao_minutos=servico.duracao_minutos,
-            )
-            if not disponivel:
-                messages.error(request, erro)
-            else:
-                with transaction.atomic():
+            # Trava + reverificação dentro da transação: dois clientes no
+            # mesmo slot não passam os dois (double-booking).
+            with trava_agenda():
+                expirar_pedidos_vencidos()
+                disponivel, erro = verificar_horario_disponivel(
+                    data_hora_inicio=data_hora_inicio,
+                    duracao_minutos=servico.duracao_minutos,
+                )
+                if disponivel:
                     pedido = _obter_pedido_em_aberto(request.user)
                     if not pedido:
                         pedido = Pedido.objects.create(cliente=request.user)
-
                     item = form.save(commit=False)
                     item.pedido = pedido
                     item.servico = servico
                     item.preco_no_momento = servico.preco
                     item.save()
-
                     pedido.recalcular_valores()
-
+                    _expirar_cobrancas_pendentes(pedido)
+            if not disponivel:
+                messages.error(request, erro)
+            else:
                 messages.success(
                     request,
                     f"'{servico.nome}' adicionado ao seu agendamento!",
@@ -146,12 +178,18 @@ def servicos_selecionados(request):
         )
     )
 
+    valores = (
+        calcular_valores_pix(pedido.valor_total, pedido.valor_sinal)
+        if pedido
+        else None
+    )
     return render(
         request,
         "cliente/servicos_selecionados.html",
         {
             "pedido": pedido,
             "itens": itens,
+            "valores": valores,
             "config": ConfiguracaoSistema.obter(),
             "anamnese_preenchida": anamnese_preenchida,
         },
@@ -171,6 +209,7 @@ def remover_item_pedido(request, item_id):
     item.delete()
     if pedido.itens.exists():
         pedido.recalcular_valores()
+        _expirar_cobrancas_pendentes(pedido)
     else:
         pedido.delete()
     messages.info(request, "Serviço removido da sua seleção.")
@@ -203,6 +242,7 @@ def realizar_pagamento(request):
         pedido.aceitou_termos = True
         pedido.save(update_fields=["aceitou_termos"])
 
+    valores = calcular_valores_pix(pedido.valor_total, pedido.valor_sinal)
     pagamento = (
         pedido.pagamentos.filter(
             tipo=Pagamento.TipoPagamento.SINAL_PIX,
@@ -211,6 +251,11 @@ def realizar_pagamento(request):
         .order_by("-criado_em")
         .first()
     )
+    # Cobrança antiga com valor diferente do atual não é reaproveitada.
+    if pagamento and pagamento.valor != valores.valor_cobranca:
+        pagamento.status = Pagamento.StatusPagamento.EXPIRADO
+        pagamento.save(update_fields=["status"])
+        pagamento = None
 
     if not pagamento:
         try:
@@ -228,7 +273,30 @@ def realizar_pagamento(request):
         {
             "pedido": pedido,
             "pagamento": pagamento,
+            "valores": valores,
             "itens": pedido.itens.select_related("servico"),
+            "config": ConfiguracaoSistema.obter(),
+        },
+    )
+
+
+@login_required
+def confirmacao_pedido(request, codigo_unico):
+    """Tela de confirmação após o Pix (ou aviso de tratamento manual)."""
+    pedido = get_object_or_404(
+        Pedido.objects.prefetch_related("itens__servico"),
+        codigo_unico=codigo_unico,
+        cliente=request.user,
+    )
+    valores = calcular_valores_pix(pedido.valor_total, pedido.valor_sinal)
+    return render(
+        request,
+        "cliente/confirmacao_pedido.html",
+        {
+            "pedido": pedido,
+            "itens": pedido.itens.all(),
+            "valores": valores,
+            "config": ConfiguracaoSistema.obter(),
         },
     )
 
@@ -323,24 +391,25 @@ def solicitar_reagendamento(request, item_id):
         form = SolicitarReagendamentoForm(request.POST)
         if form.is_valid():
             nova_data = form.cleaned_data["nova_data_hora_inicio"]
-            disponivel, erro = verificar_horario_disponivel(
-                data_hora_inicio=nova_data,
-                duracao_minutos=item.servico.duracao_minutos,
-                ignorar_item_id=item.pk,
-            )
-            if not disponivel:
-                messages.error(request, erro)
-            else:
-                with transaction.atomic():
+            with trava_agenda():
+                expirar_pedidos_vencidos()
+                disponivel, erro = verificar_horario_disponivel(
+                    data_hora_inicio=nova_data,
+                    duracao_minutos=item.servico.duracao_minutos,
+                    ignorar_item_id=item.pk,
+                )
+                if disponivel:
                     solicitacao = form.save(commit=False)
                     solicitacao.item_agendamento = item
                     solicitacao.solicitado_por = (
                         SolicitacaoReagendamento.OrigemSolicitacao.CLIENTE
                     )
                     solicitacao.save()
-
                     item.status = ItemAgendamento.StatusItem.EM_REAGENDAMENTO
                     item.save(update_fields=["status"])
+            if not disponivel:
+                messages.error(request, erro)
+            else:
 
                 messages.success(
                     request,
@@ -452,15 +521,32 @@ def reativar_pedido_expirado(request, pedido_id):
     itens_validos = []
     itens_indisponiveis = []
 
-    for item in pedido_antigo.itens.all():
-        disponivel, _ = verificar_horario_disponivel(
-            data_hora_inicio=item.data_hora_inicio,
-            duracao_minutos=item.servico.duracao_minutos,
-        )
-        if disponivel:
-            itens_validos.append(item)
-        else:
-            itens_indisponiveis.append(item.servico.nome)
+    with trava_agenda():
+        expirar_pedidos_vencidos()
+        for item in pedido_antigo.itens.all():
+            if not item.servico.exibir_publicamente:
+                itens_indisponiveis.append(item.servico.nome)
+                continue
+            disponivel, _ = verificar_horario_disponivel(
+                data_hora_inicio=item.data_hora_inicio,
+                duracao_minutos=item.servico.duracao_minutos,
+            )
+            if disponivel:
+                itens_validos.append(item)
+            else:
+                itens_indisponiveis.append(item.servico.nome)
+
+        if itens_validos:
+            novo_pedido = Pedido.objects.create(cliente=request.user)
+            for item_antigo in itens_validos:
+                ItemAgendamento.objects.create(
+                    pedido=novo_pedido,
+                    servico=item_antigo.servico,
+                    data_hora_inicio=item_antigo.data_hora_inicio,
+                    preco_no_momento=item_antigo.servico.preco,
+                    observacao_cliente=item_antigo.observacao_cliente,
+                )
+            novo_pedido.recalcular_valores()
 
     if not itens_validos:
         messages.error(
@@ -469,18 +555,6 @@ def reativar_pedido_expirado(request, pedido_id):
             "Escolha novos horários.",
         )
         return redirect("listar_servicos")
-
-    with transaction.atomic():
-        novo_pedido = Pedido.objects.create(cliente=request.user)
-        for item_antigo in itens_validos:
-            ItemAgendamento.objects.create(
-                pedido=novo_pedido,
-                servico=item_antigo.servico,
-                data_hora_inicio=item_antigo.data_hora_inicio,
-                preco_no_momento=item_antigo.servico.preco,
-                observacao_cliente=item_antigo.observacao_cliente,
-            )
-        novo_pedido.recalcular_valores()
 
     if itens_indisponiveis:
         nomes = ", ".join(itens_indisponiveis)
@@ -533,7 +607,9 @@ def horarios_livres_servico(request, servico_id):
     Endpoint AJAX: GET /servicos/<id>/horarios-livres/?data=2026-12-28
     Retorna {"horarios": ["08:00", "08:30", ...]}.
     """
-    servico = get_object_or_404(Servico, pk=servico_id, ativo=True)
+    servico = get_object_or_404(
+        Servico, pk=servico_id, ativo=True, exibir_publicamente=True
+    )
     data_str = request.GET.get("data", "").strip()
 
     try:

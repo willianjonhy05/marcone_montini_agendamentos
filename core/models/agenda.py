@@ -77,3 +77,27 @@ class BloqueioAgenda(models.Model):
 
     def __str__(self):
         return f"Bloqueio {self.data_inicio} a {self.data_fim} ({self.motivo})"
+
+class TravaAgenda(models.Model):
+    """Linha única usada como trava transacional da agenda.
+
+    Toda reserva/confirmação que ocupa horário passa por
+    ``core.services.agenda.trava_agenda()``, que bloqueia esta linha
+    (``select_for_update`` no PostgreSQL; escrita que serializa no SQLite)
+    antes de reverificar disponibilidade e gravar. Isso fecha a corrida
+    de double-booking entre dois clientes no mesmo slot.
+    """
+
+    contador = models.PositiveBigIntegerField(default=0)
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Trava de Agenda"
+        verbose_name_plural = "Trava de Agenda"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return "Trava de agenda (singleton)"

@@ -11,6 +11,7 @@ from ..views import (
     meu_perfil,
     minha_anamnese,
     realizar_pagamento,
+    confirmacao_pedido,
     remover_item_pedido,
     servicos_selecionados,
     solicitar_reagendamento,
@@ -50,6 +51,11 @@ urlpatterns = [
     ),
     # Pagamento Pix (50%)
     path("pagamento/", realizar_pagamento, name="realizar_pagamento"),
+    path(
+        "pedido/<uuid:codigo_unico>/confirmacao/",
+        confirmacao_pedido,
+        name="confirmacao_pedido",
+    ),
     # Histórico, Detalhes, Impressão/PDF e Reagendamento
     path(
         "meus-agendamentos/",

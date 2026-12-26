@@ -24,6 +24,10 @@ class UsuarioAdmin(UserAdmin):
     list_filter = ("tipo", "is_active", "is_staff")
     search_fields = ("nome_completo", "email", "telefone", "cpf")
     ordering = ("nome_completo",)
+    readonly_fields = (
+        "consentimento_dados_em",
+        "consentimento_dados_versao",
+    )
     inlines = (FichaAnamneseInline,)
 
     fieldsets = (
@@ -49,6 +53,15 @@ class UsuarioAdmin(UserAdmin):
                     "is_superuser",
                     "groups",
                     "user_permissions",
+                )
+            },
+        ),
+        (
+            "Consentimento LGPD",
+            {
+                "fields": (
+                    "consentimento_dados_em",
+                    "consentimento_dados_versao",
                 )
             },
         ),
@@ -93,3 +106,5 @@ class FichaAnamneseAdmin(admin.ModelAdmin):
         "problemas_circulatorios",
     )
     search_fields = ("usuario__nome_completo", "usuario__email")
+
+    readonly_fields = ("consentimento_em", "consentimento_versao", "atualizado_em")

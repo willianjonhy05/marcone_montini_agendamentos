@@ -8,7 +8,7 @@ class ConfiguracaoSistema(models.Model):
 
     # Regras de negócio
     tempo_expiracao_pix_minutos = models.PositiveIntegerField(
-        default=5,
+        default=15,
         help_text="Minutos que o horário fica reservado aguardando o Pix.",
     )
     buffer_higienizacao_minutos = models.PositiveIntegerField(

@@ -1,5 +1,9 @@
-from django import forms
+import re
 
+from django import forms
+from django.utils import timezone
+
+from .usuario import VERSAO_CONSENTIMENTO
 from ..models import (
     FichaAnamnese,
     ItemAgendamento,
@@ -27,9 +31,32 @@ class EditarPerfilClienteForm(forms.ModelForm):
             ),
         }
 
+    def clean_telefone(self):
+        telefone = re.sub(r"\D", "", self.cleaned_data.get("telefone", ""))
+        if len(telefone) not in (10, 11):
+            raise forms.ValidationError(
+                "Informe um telefone válido com DDD (10 ou 11 dígitos)."
+            )
+        return telefone
+
 
 class FichaAnamneseForm(forms.ModelForm):
-    """Formulário da ficha rápida de saúde e contraindicações."""
+    """Ficha de saúde com consentimento específico (dado sensível, LGPD)."""
+
+    consentimento_saude = forms.BooleanField(
+        required=True,
+        label=(
+            "Autorizo o registro destas informações de saúde apenas para "
+            "segurança do atendimento, conforme a LGPD. Elas não são "
+            "exibidas publicamente nem compartilhadas com terceiros."
+        ),
+        error_messages={
+            "required": (
+                "É necessário autorizar o registro das informações de "
+                "saúde para salvar a ficha."
+            )
+        },
+    )
 
     class Meta:
         model = FichaAnamnese
@@ -70,6 +97,14 @@ class FichaAnamneseForm(forms.ModelForm):
         for campo in self.fields.values():
             if isinstance(campo.widget, forms.CheckboxInput):
                 campo.widget.attrs.setdefault("class", "form-check-input")
+
+    def save(self, commit=True):
+        ficha = super().save(commit=False)
+        ficha.consentimento_em = timezone.now()
+        ficha.consentimento_versao = VERSAO_CONSENTIMENTO
+        if commit:
+            ficha.save()
+        return ficha
 
 
 class AdicionarServicoForm(forms.ModelForm):

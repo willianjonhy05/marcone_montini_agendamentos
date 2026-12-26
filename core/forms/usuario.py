@@ -1,6 +1,25 @@
 import re
 
 from django import forms
+from django.utils import timezone
+
+VERSAO_CONSENTIMENTO = "2026-12-26"
+
+
+def cpf_valido(cpf: str) -> bool:
+    """Valida os dígitos verificadores do CPF (só dígitos)."""
+    if len(cpf) != 11 or cpf == cpf[0] * 11:
+        return False
+    for tamanho in (9, 10):
+        soma = sum(
+            int(cpf[i]) * (tamanho + 1 - i) for i in range(tamanho)
+        )
+        digito = (soma * 10) % 11
+        if digito == 10:
+            digito = 0
+        if digito != int(cpf[tamanho]):
+            return False
+    return True
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
 
@@ -25,8 +44,19 @@ class CadastroClienteForm(UserCreationForm):
     )
     data_nascimento = forms.DateField(
         required=False,
-        label="Data de nascimento",
+        label="Data de nascimento (opcional)",
         widget=forms.DateInput(attrs={"type": "date"}),
+    )
+    consentimento_dados = forms.BooleanField(
+        required=True,
+        label=(
+            "Autorizo o uso dos meus dados (nome, e-mail, WhatsApp e CPF) "
+            "para agendamento e emissão da cobrança Pix, conforme a LGPD. "
+            "O CPF é usado só para a cobrança e não é exibido publicamente."
+        ),
+        error_messages={
+            "required": "É necessário autorizar o uso dos dados para continuar."
+        },
     )
 
     class Meta:
@@ -58,9 +88,7 @@ class CadastroClienteForm(UserCreationForm):
 
     def clean_cpf(self):
         cpf = re.sub(r"\D", "", self.cleaned_data.get("cpf", ""))
-        if len(cpf) != 11:
-            raise forms.ValidationError("Informe um CPF válido com 11 dígitos.")
-        if cpf == cpf[0] * 11:
+        if not cpf_valido(cpf):
             raise forms.ValidationError("Informe um CPF válido.")
         if Usuario.objects.filter(cpf=cpf).exists():
             raise forms.ValidationError("Este CPF já está cadastrado.")
@@ -87,6 +115,8 @@ class CadastroClienteForm(UserCreationForm):
         usuario = super().save(commit=False)
         usuario.tipo = Usuario.TipoUsuario.CLIENTE
         usuario.username = self._gerar_username_unico(usuario.email)
+        usuario.consentimento_dados_em = timezone.now()
+        usuario.consentimento_dados_versao = VERSAO_CONSENTIMENTO
         if commit:
             usuario.save()
             FichaAnamnese.objects.get_or_create(usuario=usuario)

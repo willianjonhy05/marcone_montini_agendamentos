@@ -19,8 +19,9 @@ class ServicoAdmin(admin.ModelAdmin):
         "preco",
         "duracao_minutos",
         "ativo",
+        "exibir_publicamente",
     )
-    list_filter = ("categoria", "ativo")
-    list_editable = ("preco", "duracao_minutos", "ativo")
+    list_filter = ("categoria", "ativo", "exibir_publicamente")
+    list_editable = ("preco", "duracao_minutos", "ativo", "exibir_publicamente")
     search_fields = ("nome", "descricao")
     prepopulated_fields = {"slug": ("nome",)}

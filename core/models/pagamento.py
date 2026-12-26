@@ -21,6 +21,10 @@ class Pagamento(models.Model):
         PAGO = "PAGO", "Pago"
         EXPIRADO = "EXPIRADO", "Expirado"
         ESTORNADO = "ESTORNADO", "Estornado"
+        TRATAMENTO_MANUAL = (
+            "TRATAMENTO_MANUAL",
+            "Pago — tratamento manual (reembolso/reagendamento)",
+        )
 
     pedido = models.ForeignKey(
         Pedido,
@@ -38,9 +42,30 @@ class Pagamento(models.Model):
         blank=True,
         help_text="ID da cobrança retornado pelo gateway (ex.: PagBank).",
     )
+    # ``valor`` é o total cobrado no Pix (sinal + taxa repassada).
+    # Os campos abaixo são o retrato da conta no momento da cobrança,
+    # para a taxa configurada depois não reescrever o passado.
     valor = models.DecimalField(max_digits=10, decimal_places=2)
+    valor_sinal_liquido = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        help_text="Sinal de 50% que o profissional recebe líquido.",
+    )
+    valor_taxa = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        help_text="Taxa do Pix repassada ao cliente (cobrança - sinal).",
+    )
+    taxa_percentual_aplicada = models.DecimalField(
+        max_digits=6, decimal_places=4, default=0
+    )
+    taxa_fixa_aplicada = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0
+    )
     status = models.CharField(
-        max_length=15,
+        max_length=25,
         choices=StatusPagamento.choices,
         default=StatusPagamento.PENDENTE,
     )
@@ -60,3 +85,24 @@ class Pagamento(models.Model):
             f"{self.get_tipo_display()} - R$ {self.valor} "
             f"({self.get_status_display()})"
         )
+
+class EventoWebhook(models.Model):
+    """Registro de cada notificação recebida do gateway (auditoria).
+
+    O payload é guardado sanitizado (sem CPF/e-mail/telefone do pagador).
+    Serve para depurar webhook perdido/duplicado e provar o que chegou.
+    """
+
+    gateway_id = models.CharField(max_length=120, blank=True, db_index=True)
+    autenticado = models.BooleanField(default=False)
+    resultado = models.CharField(max_length=40, blank=True)
+    payload = models.JSONField(null=True, blank=True)
+    recebido_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Evento de Webhook"
+        verbose_name_plural = "Eventos de Webhook"
+        ordering = ["-recebido_em"]
+
+    def __str__(self):
+        return f"Webhook {self.gateway_id or '-'} ({self.resultado})"

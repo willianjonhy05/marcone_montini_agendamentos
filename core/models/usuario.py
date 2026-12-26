@@ -26,6 +26,9 @@ class Usuario(AbstractUser):
         default=TipoUsuario.CLIENTE,
     )
     criado_em = models.DateTimeField(auto_now_add=True)
+    # LGPD: registro do consentimento dado no cadastro (dados pessoais/CPF).
+    consentimento_dados_em = models.DateTimeField(null=True, blank=True)
+    consentimento_dados_versao = models.CharField(max_length=20, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username", "nome_completo"]
@@ -59,6 +62,9 @@ class FichaAnamnese(models.Model):
     descricao_alergias = models.TextField(blank=True)
     problemas_circulatorios = models.BooleanField(default=False)
     observacoes_gerais = models.TextField(blank=True)
+    # LGPD: dado de saúde é sensível; consentimento específico e datado.
+    consentimento_em = models.DateTimeField(null=True, blank=True)
+    consentimento_versao = models.CharField(max_length=20, blank=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
     class Meta:

@@ -3,6 +3,7 @@ from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 from .configuracao import ConfiguracaoSistema
@@ -19,6 +20,10 @@ class Pedido(models.Model):
         CONCLUIDO = "CONCLUIDO", "Pago Integral / Concluído"
         EXPIRADO = "EXPIRADO", "Expirado"
         CANCELADO = "CANCELADO", "Cancelado"
+        PAGAMENTO_TARDIO = (
+            "PAGAMENTO_TARDIO",
+            "Pagamento tardio — tratamento manual",
+        )
 
     codigo_unico = models.UUIDField(
         default=uuid.uuid4,
@@ -62,6 +67,11 @@ class Pedido(models.Model):
                 minutes=config.tempo_expiracao_pix_minutos
             )
         super().save(*args, **kwargs)
+
+    @property
+    def valor_restante(self) -> Decimal:
+        """Restante presencial (total - sinal), sem a taxa do Pix."""
+        return (self.valor_total - self.valor_sinal).quantize(Decimal("0.01"))
 
     @property
     def esta_expirado(self) -> bool:
@@ -124,6 +134,23 @@ class ItemAgendamento(models.Model):
         verbose_name = "Item de Agendamento"
         verbose_name_plural = "Itens de Agendamento"
         ordering = ["data_hora_inicio"]
+        constraints = [
+            # Trava no banco: dois itens ativos nunca começam no mesmo
+            # instante. Sobreposições com inícios diferentes (e o buffer)
+            # são barradas pela trava transacional + reverificação em
+            # core.services.agenda.trava_agenda().
+            models.UniqueConstraint(
+                fields=["data_hora_inicio"],
+                condition=Q(
+                    status__in=[
+                        "AGUARDANDO_PAGAMENTO",
+                        "CONFIRMADO",
+                        "EM_REAGENDAMENTO",
+                    ]
+                ),
+                name="item_ativo_inicio_unico",
+            )
+        ]
 
     def save(self, *args, **kwargs):
         if self.preco_no_momento is None:

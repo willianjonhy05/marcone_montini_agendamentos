@@ -202,7 +202,11 @@ class Command(BaseCommand):
                 )
 
             slug = slugify(dados["nome"])
-            _, created = Servico.objects.update_or_create(
+            # Terapias quentes nascem fora da vitrine pública (só WhatsApp).
+            # Se o serviço já existe, o interruptor manual do admin é
+            # preservado — rodar o seed de novo não reexpõe nem esconde.
+            exibir = dados["categoria"] != "Terapias quentes"
+            servico, created = Servico.objects.get_or_create(
                 slug=slug,
                 defaults={
                     "categoria": categoria,
@@ -211,8 +215,17 @@ class Command(BaseCommand):
                     "duracao_minutos": dados["duracao_minutos"],
                     "descricao": dados["descricao"],
                     "ativo": True,
+                    "exibir_publicamente": exibir,
                 },
             )
+            if not created:
+                servico.categoria = categoria
+                servico.nome = dados["nome"]
+                servico.preco = dados["preco"]
+                servico.duracao_minutos = dados["duracao_minutos"]
+                servico.descricao = dados["descricao"]
+                servico.ativo = True
+                servico.save()
             if created:
                 criados += 1
             else:

@@ -41,6 +41,14 @@ class Servico(models.Model):
     descricao = models.TextField()
     imagem = models.ImageField(upload_to="servicos/", null=True, blank=True)
     ativo = models.BooleanField(default=True)
+    exibir_publicamente = models.BooleanField(
+        default=True,
+        help_text=(
+            "Se desmarcado, o serviço não aparece na API pública, no catálogo "
+            "online nem pode ser agendado pelo site (ex.: terapias quentes, "
+            "que ficam só no catálogo do WhatsApp). Ligar aqui expõe."
+        ),
+    )
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 

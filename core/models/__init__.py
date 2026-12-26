@@ -1,7 +1,7 @@
-from .agenda import BloqueioAgenda, DisponibilidadePadrao
+from .agenda import BloqueioAgenda, DisponibilidadePadrao, TravaAgenda
 from .agendamento import ItemAgendamento, Pedido, SolicitacaoReagendamento
 from .configuracao import ConfiguracaoSistema
-from .pagamento import Pagamento
+from .pagamento import EventoWebhook, Pagamento
 from .servico import CategoriaServico, Servico
 from .usuario import FichaAnamnese, Usuario
 
@@ -17,4 +17,6 @@ __all__ = [
     "ItemAgendamento",
     "SolicitacaoReagendamento",
     "Pagamento",
+    "EventoWebhook",
+    "TravaAgenda",
 ]

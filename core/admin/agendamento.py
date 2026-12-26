@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db import transaction
 from django.utils import timezone
 
@@ -7,6 +7,11 @@ from ..models import (
     Pagamento,
     Pedido,
     SolicitacaoReagendamento,
+)
+from ..services.agenda import (
+    expirar_pedidos_vencidos,
+    trava_agenda,
+    verificar_horario_disponivel,
 )
 
 
@@ -51,6 +56,33 @@ class PedidoAdmin(admin.ModelAdmin):
     )
     readonly_fields = ("codigo_unico", "criado_em", "expira_em")
     inlines = (ItemAgendamentoInline, PagamentoInline)
+    actions = ("registrar_restante_recebido",)
+
+    @admin.action(description="Registrar restante presencial recebido")
+    def registrar_restante_recebido(self, request, queryset):
+        registrados = 0
+        for pedido in queryset.filter(
+            status=Pedido.StatusPedido.PAGO_PARCIAL
+        ):
+            Pagamento.objects.create(
+                pedido=pedido,
+                tipo=Pagamento.TipoPagamento.RESTANTE_PRESENCIAL,
+                metodo=Pagamento.MetodoPresencial.PIX,
+                valor=pedido.valor_restante,
+                status=Pagamento.StatusPagamento.PAGO,
+                pago_em=timezone.now(),
+            )
+            pedido.status = Pedido.StatusPedido.CONCLUIDO
+            pedido.save(update_fields=["status"])
+            pedido.itens.filter(
+                status=ItemAgendamento.StatusItem.CONFIRMADO
+            ).update(status=ItemAgendamento.StatusItem.CONCLUIDO)
+            registrados += 1
+        self.message_user(
+            request,
+            f"{registrados} pedido(s) concluído(s) com restante registrado.",
+            messages.SUCCESS,
+        )
 
     @admin.display(description="Código")
     def codigo_curto(self, obj):
@@ -113,18 +145,36 @@ class SolicitacaoReagendamentoAdmin(admin.ModelAdmin):
             status=SolicitacaoReagendamento.StatusSolicitacao.PENDENTE
         ).select_related("item_agendamento", "item_agendamento__servico")
 
-        with transaction.atomic():
+        aprovadas = 0
+        recusadas_conflito = 0
+        with trava_agenda():
+            expirar_pedidos_vencidos()
             for solicitacao in pendentes:
                 item = solicitacao.item_agendamento
+                disponivel, _ = verificar_horario_disponivel(
+                    data_hora_inicio=solicitacao.nova_data_hora_inicio,
+                    duracao_minutos=item.servico.duracao_minutos,
+                    ignorar_item_id=item.pk,
+                )
+                if not disponivel:
+                    recusadas_conflito += 1
+                    continue
                 item.data_hora_inicio = solicitacao.nova_data_hora_inicio
                 item.status = ItemAgendamento.StatusItem.CONFIRMADO
                 item.save()
-
                 solicitacao.status = (
                     SolicitacaoReagendamento.StatusSolicitacao.APROVADO
                 )
                 solicitacao.resolvido_em = timezone.now()
                 solicitacao.save(update_fields=["status", "resolvido_em"])
+                aprovadas += 1
+        self.message_user(
+            request,
+            f"{aprovadas} reagendamento(s) aprovado(s); "
+            f"{recusadas_conflito} mantido(s) pendente(s) por conflito "
+            "de horário.",
+            messages.SUCCESS if aprovadas else messages.WARNING,
+        )
 
     @admin.action(description="Recusar solicitações de reagendamento")
     def recusar_solicitacoes(self, request, queryset):

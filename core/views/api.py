@@ -13,7 +13,9 @@ class ListaServicosAPIView(APIView):
 
     def get(self, request):
         servicos = (
-            Servico.objects.filter(ativo=True, categoria__ativo=True)
+            Servico.objects.filter(
+                ativo=True, categoria__ativo=True, exibir_publicamente=True
+            )
             .select_related("categoria")
             .order_by("categoria__ordem_exibicao", "nome")
         )

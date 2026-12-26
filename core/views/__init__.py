@@ -1,5 +1,5 @@
 from .autenticacao import cadastro_cliente, login_view, logout_view, trocar_senha
-from .pagamentos import webhook_pagamento, status_pagamento_pedido
+from .pagamentos import webhook_pagbank, status_pagamento_pedido
 from .api import ListaServicosAPIView, PerfilProfissionalAPIView
 from .cliente import (
     adicionar_servico_pedido,
@@ -12,6 +12,7 @@ from .cliente import (
     meu_perfil,
     minha_anamnese,
     realizar_pagamento,
+    confirmacao_pedido,
     remover_item_pedido,
     servicos_selecionados,
     solicitar_reagendamento,
@@ -25,7 +26,7 @@ __all__ = [
     "cadastro_cliente",
     "login_view",
     "logout_view",
-    "webhook_pagamento",
+    "webhook_pagbank",
     "status_pagamento_pedido",
     "ListaServicosAPIView",
     "PerfilProfissionalAPIView",
@@ -40,6 +41,7 @@ __all__ = [
     "minha_anamnese",
     "trocar_senha",
     "realizar_pagamento",
+    "confirmacao_pedido",
     "remover_item_pedido",
     "servicos_selecionados",
     "solicitar_reagendamento",

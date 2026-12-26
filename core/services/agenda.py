@@ -1,6 +1,8 @@
+import contextlib
 from datetime import datetime, timedelta, date
 
-from django.db.models import Q
+from django.db import IntegrityError, transaction
+from django.db.models import F, Q
 from django.utils import timezone
 
 from ..models import (
@@ -8,13 +10,61 @@ from ..models import (
     ConfiguracaoSistema,
     DisponibilidadePadrao,
     ItemAgendamento,
+    Pagamento,
+    Pedido,
+    TravaAgenda,
 )
+
+
+@contextlib.contextmanager
+def trava_agenda():
+    """Serializa quem ocupa horário (reserva, reagendamento, confirmação).
+
+    Dentro da transação, bloqueia a linha única de TravaAgenda
+    (select_for_update no PostgreSQL) e escreve nela — no SQLite, onde
+    select_for_update é ignorado, a escrita adquire a trava de escrita do
+    banco e serializa os concorrentes. Quem chama deve reverificar a
+    disponibilidade DENTRO deste bloco, antes de gravar o item.
+    """
+    with transaction.atomic():
+        try:
+            with transaction.atomic():
+                TravaAgenda.objects.get_or_create(pk=1)
+        except IntegrityError:
+            pass
+        trava = TravaAgenda.objects.select_for_update().get(pk=1)
+        TravaAgenda.objects.filter(pk=trava.pk).update(
+            contador=F("contador") + 1
+        )
+        yield
+
+
+def expirar_pedidos_vencidos() -> int:
+    """Marca pedidos aguardando pagamento vencidos e libera os horários."""
+    agora = timezone.now()
+    vencidos = Pedido.objects.filter(
+        status=Pedido.StatusPedido.AGUARDANDO_PAGAMENTO,
+        expira_em__lte=agora,
+    )
+    total = 0
+    for pedido in vencidos:
+        pedido.status = Pedido.StatusPedido.EXPIRADO
+        pedido.save(update_fields=["status"])
+        pedido.itens.filter(
+            status=ItemAgendamento.StatusItem.AGUARDANDO_PAGAMENTO
+        ).update(status=ItemAgendamento.StatusItem.CANCELADO)
+        pedido.pagamentos.filter(
+            status=Pagamento.StatusPagamento.PENDENTE
+        ).update(status=Pagamento.StatusPagamento.EXPIRADO)
+        total += 1
+    return total
 
 
 def verificar_horario_disponivel(
     data_hora_inicio: datetime,
     duracao_minutos: int,
     ignorar_item_id: int | None = None,
+    ignorar_pedido_id: int | None = None,
 ) -> tuple[bool, str]:
     """
     Valida se um horário está livre considerando:
@@ -84,6 +134,8 @@ def verificar_horario_disponivel(
     )
     if ignorar_item_id:
         itens_ativos = itens_ativos.exclude(pk=ignorar_item_id)
+    if ignorar_pedido_id:
+        itens_ativos = itens_ativos.exclude(pedido_id=ignorar_pedido_id)
 
     conflito = itens_ativos.filter(
         data_hora_inicio__lt=(data_hora_fim + buffer),
