@@ -42,7 +42,7 @@ class Pagamento(models.Model):
     gateway_id = models.CharField(
         max_length=120,
         blank=True,
-        help_text="ID da cobrança retornado pelo gateway (ex.: PagBank).",
+        help_text="ID da cobrança retornado pelo gateway (Asaas).",
     )
     # ``valor`` é o total cobrado no Pix (sinal + taxa repassada).
     # Os campos abaixo são o retrato da conta no momento da cobrança,
@@ -72,7 +72,11 @@ class Pagamento(models.Model):
         default=StatusPagamento.PENDENTE,
     )
     pix_copia_e_cola = models.TextField(blank=True)
-    pix_qr_code_url = models.URLField(blank=True)
+    # Data URI base64 da imagem do QR Code (encodedImage do Asaas).
+    pix_qr_code_url = models.TextField(
+        blank=True,
+        help_text="Imagem do QR Code Pix (data URI base64 do Asaas).",
+    )
     payload_webhook = models.JSONField(null=True, blank=True)
     pago_em = models.DateTimeField(null=True, blank=True)
     # Desfecho quando o pagamento cai em TRATAMENTO_MANUAL (painel).
@@ -88,6 +92,13 @@ class Pagamento(models.Model):
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["gateway_id"],
+                condition=~models.Q(gateway_id=""),
+                name="pagamento_gateway_id_unico",
+            )
+        ]
         verbose_name = "Pagamento"
         verbose_name_plural = "Pagamentos"
         ordering = ["-criado_em"]
@@ -105,6 +116,12 @@ class EventoWebhook(models.Model):
     Serve para depurar webhook perdido/duplicado e provar o que chegou.
     """
 
+    evento_id = models.CharField(
+        max_length=120,
+        blank=True,
+        db_index=True,
+        help_text="ID do evento no gateway (idempotência de reentrega).",
+    )
     gateway_id = models.CharField(max_length=120, blank=True, db_index=True)
     autenticado = models.BooleanField(default=False)
     resultado = models.CharField(max_length=40, blank=True)

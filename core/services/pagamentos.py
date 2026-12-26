@@ -2,7 +2,7 @@
 
 Regras:
 - Confirmação só a partir de notificação autenticada (webhook) ou de
-  consulta à API do PagBank (reconciliação) — nunca do retorno do navegador.
+  consulta à API do Asaas (reconciliação) — nunca do retorno do navegador.
 - Idempotente: pagamento já pago responde "ja_processado".
 - Pagamento que chega depois da expiração/cancelamento, com valor
   divergente ou com o horário já revendido NÃO confirma por cima: vai para
@@ -41,7 +41,7 @@ def _avisar_tratamento_manual(pagamento: Pagamento, motivo: str) -> None:
                 f"Cliente: {pagamento.pedido.cliente.nome_completo}\n"
                 f"Valor cobrado: R$ {pagamento.valor}\n"
                 "Confira no admin (Pagamentos > Tratamento manual) e "
-                "reagende ou estorne pelo PagBank."
+                "reagende ou estorne pelo Asaas."
             ),
             fail_silently=True,
         )

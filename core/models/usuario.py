@@ -26,6 +26,12 @@ class Usuario(AbstractUser):
         default=TipoUsuario.CLIENTE,
     )
     criado_em = models.DateTimeField(auto_now_add=True)
+    # ID do cliente no Asaas, reaproveitado nas cobranças do sinal.
+    asaas_customer_id = models.CharField(
+        max_length=60,
+        blank=True,
+        help_text="ID do cliente no Asaas (reaproveitado nas cobranças).",
+    )
     # LGPD: registro do consentimento dado no cadastro (dados pessoais/CPF).
     consentimento_dados_em = models.DateTimeField(null=True, blank=True)
     consentimento_dados_versao = models.CharField(max_length=20, blank=True)

@@ -1,11 +1,11 @@
 from django.urls import path
-from ..views.pagamentos import webhook_pagbank, status_pagamento_pedido
+from ..views.pagamentos import webhook_asaas, status_pagamento_pedido
 
 urlpatterns = [
     path(
-        "webhook/pagbank/",
-        webhook_pagbank,
-        name="webhook_pagbank",
+        "webhook/asaas/",
+        webhook_asaas,
+        name="webhook_asaas",
     ),
     path(
         "status/<uuid:codigo_unico>/",

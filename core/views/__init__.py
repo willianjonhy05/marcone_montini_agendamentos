@@ -1,5 +1,5 @@
 from .autenticacao import cadastro_cliente, login_view, logout_view, trocar_senha
-from .pagamentos import webhook_pagbank, status_pagamento_pedido
+from .pagamentos import webhook_asaas, status_pagamento_pedido
 from .api import ListaServicosAPIView, PerfilProfissionalAPIView
 from .legal import politica_privacidade, termos_uso
 from .cliente import (
@@ -27,7 +27,7 @@ __all__ = [
     "cadastro_cliente",
     "login_view",
     "logout_view",
-    "webhook_pagbank",
+    "webhook_asaas",
     "status_pagamento_pedido",
     "ListaServicosAPIView",
     "PerfilProfissionalAPIView",

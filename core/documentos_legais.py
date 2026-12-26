@@ -17,8 +17,8 @@ from django.utils.html import format_html
 # avaliar a URL na importação (o que criaria import circular com urls).
 format_html_lazy = lazy(format_html, str)
 
-VERSAO_POLITICA_PRIVACIDADE = "1.0"
-VERSAO_TERMOS_USO = "1.0"
+VERSAO_POLITICA_PRIVACIDADE = "1.1"
+VERSAO_TERMOS_USO = "1.1"
 DATA_VIGENCIA_DOCUMENTOS = "26 de dezembro de 2026"
 
 # Valores gravados nos campos *_versao dos aceites/consentimentos.

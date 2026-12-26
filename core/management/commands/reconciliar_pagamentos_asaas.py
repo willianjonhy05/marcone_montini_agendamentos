@@ -1,17 +1,17 @@
 from django.core.management.base import BaseCommand
 
 from core.models import Pagamento
-from core.services.pagamentos import processar_pagamento_confirmado
-from core.services.pagbank import (
-    PagBankError,
-    consultar_pedido_pagbank,
+from core.services.asaas import (
+    AsaasError,
+    consultar_cobranca_asaas,
     extrair_status_e_valor,
 )
+from core.services.pagamentos import processar_pagamento_confirmado
 
 
 class Command(BaseCommand):
     help = (
-        "Reconcilia pagamentos pendentes consultando a API do PagBank "
+        "Reconcilia pagamentos pendentes consultando a API do Asaas "
         "(webhook perdido não deixa cliente pago sem confirmação). "
         "Agende no cron em produção."
     )
@@ -24,8 +24,8 @@ class Command(BaseCommand):
         confirmados = 0
         for pagamento in pendentes:
             try:
-                dados = consultar_pedido_pagbank(pagamento.gateway_id)
-            except PagBankError as exc:
+                dados = consultar_cobranca_asaas(pagamento.gateway_id)
+            except AsaasError as exc:
                 self.stderr.write(f"{pagamento.gateway_id}: {exc}")
                 continue
             pago, valor_centavos = extrair_status_e_valor(dados)

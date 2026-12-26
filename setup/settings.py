@@ -303,26 +303,31 @@ LOGGING = {
 
 
 # ---------------------------------------------------------------------------
-# PagBank (Pix) — token NUNCA no código/repo, só no .env do servidor.
-# Sandbox: https://sandbox.api.pagseguro.com (token do Portal do
-# Desenvolvedor). Produção: https://api.pagseguro.com (token da conta do
-# Marcone, após homologação — até 4 dias úteis).
+# Asaas (Pix) — chave NUNCA no código/repo, só no .env do servidor.
+# Sandbox: https://api-sandbox.asaas.com/v3 | Produção:
+# https://api.asaas.com/v3 (chaves próprias por ambiente, criadas em
+# Integrações > Chaves de API). O webhook é configurado no painel do
+# Asaas (Integrações > Webhooks) apontando para
+# /pagamentos/webhook/asaas/ com um authToken forte (32+ caracteres,
+# diferente da chave de API), repetido aqui em ASAAS_WEBHOOK_TOKEN.
 # ---------------------------------------------------------------------------
-PAGBANK_TOKEN = os.getenv("PAGBANK_TOKEN", "")
-PAGBANK_BASE_URL = os.getenv(
-    "PAGBANK_BASE_URL", "https://sandbox.api.pagseguro.com"
+ASAAS_API_KEY = os.getenv("ASAAS_API_KEY", "")
+ASAAS_BASE_URL = os.getenv(
+    "ASAAS_BASE_URL", "https://api-sandbox.asaas.com/v3"
 )
-PAGBANK_WEBHOOK_URL = os.getenv("PAGBANK_WEBHOOK_URL", "")
-# Reconsultar o pedido na API antes de confirmar pelo webhook.
-PAGBANK_WEBHOOK_RECONSULTAR = (
-    os.getenv("PAGBANK_WEBHOOK_RECONSULTAR", "True") == "True"
+ASAAS_WEBHOOK_TOKEN = os.getenv("ASAAS_WEBHOOK_TOKEN", "")
+ASAAS_USER_AGENT = os.getenv(
+    "ASAAS_USER_AGENT", "marcone-montini-agendamentos"
 )
-# Taxa do Pix repassada ao cliente (sinal líquido de 50% para o Marcone).
-# A página oficial do Checkout PagBank divulga 1,89% no Pix, com variação
-# por plano/negociação — confira a taxa real no painel da conta dele
-# (Vendas > Taxas e Tarifas) e ajuste aqui.
-PAGBANK_PIX_TAXA_PERCENTUAL = os.getenv("PAGBANK_PIX_TAXA_PERCENTUAL", "1.89")
-PAGBANK_PIX_TAXA_FIXA = os.getenv("PAGBANK_PIX_TAXA_FIXA", "0.00")
+# Reconsultar a cobrança na API antes de confirmar pelo webhook.
+ASAAS_WEBHOOK_RECONSULTAR = (
+    os.getenv("ASAAS_WEBHOOK_RECONSULTAR", "True") == "True"
+)
+# Taxa fixa do Pix repassada ao cliente (sinal líquido de 50% p/ o Marcone).
+# Preço oficial do Asaas: R$ 0,99 por Pix recebido nos 3 primeiros meses
+# da conta e R$ 1,99 depois — vale a condição do contrato; confira em
+# Menu do usuário > Taxas na conta dele e ajuste aqui.
+ASAAS_PIX_TAXA_FIXA = os.getenv("ASAAS_PIX_TAXA_FIXA", "1.99")
 # Minutos que o horário fica reservado aguardando o Pix (seed/config).
 PIX_RESERVA_EXPIRACAO_MINUTOS = int(
     os.getenv("PIX_RESERVA_EXPIRACAO_MINUTOS", "15")

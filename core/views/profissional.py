@@ -969,8 +969,7 @@ def configuracao(request):
     contexto = {
         "form": form,
         "config": config,
-        "taxa_pix_percentual": getattr(settings, "PAGBANK_PIX_TAXA_PERCENTUAL", ""),
-        "taxa_pix_fixa": getattr(settings, "PAGBANK_PIX_TAXA_FIXA", ""),
+        "taxa_pix_fixa": getattr(settings, "ASAAS_PIX_TAXA_FIXA", ""),
     }
     return render(request, "profissional/configuracao.html", contexto)
 

@@ -28,7 +28,7 @@ from ..services.agenda import (
     trava_agenda,
     verificar_horario_disponivel,
 )
-from ..services.pagbank import PagBankError, criar_cobranca_pix_pagbank
+from ..services.asaas import AsaasError, criar_cobranca_pix_asaas
 from ..documentos_legais import VERSAO_ACEITE_TERMOS
 from ..services.pix import calcular_valores_pix
 
@@ -218,7 +218,7 @@ def remover_item_pedido(request, item_id):
 
 
 # ---------------------------------------------------------------------------
-# 3. Pagamento (Pix 50% via PagBank)
+# 3. Pagamento (Pix 50% via Asaas)
 # ---------------------------------------------------------------------------
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -268,8 +268,8 @@ def realizar_pagamento(request):
 
     if not pagamento:
         try:
-            pagamento = criar_cobranca_pix_pagbank(pedido)
-        except PagBankError as exc:
+            pagamento = criar_cobranca_pix_asaas(pedido)
+        except AsaasError as exc:
             messages.error(
                 request,
                 f"Não foi possível gerar o Pix no momento: {exc}",

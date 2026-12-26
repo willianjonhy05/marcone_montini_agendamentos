@@ -19,7 +19,7 @@
 <table class="valores" aria-label="Valores">
   <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
   <tr><td>Sinal de 50%</td><td>R$ {{ valores.valor_sinal }}</td></tr>
-  <tr><td>Taxa do Pix <span class="nota">({{ valores.taxa_percentual }}%, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
+  <tr><td>Taxa do Pix <span class="nota">(taxa fixa do gateway, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
   <tr class="total"><td>Total deste Pix</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
   <tr><td>Restante no dia (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
 </table>

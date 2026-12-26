@@ -23,7 +23,7 @@
   <table class="valores" aria-label="Valores">
     <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
     <tr><td>Sinal de 50% (reserva do horário)</td><td>R$ {{ valores.valor_sinal }}</td></tr>
-    <tr><td>Taxa do Pix <span class="nota">({{ valores.taxa_percentual }}%{% if valores.taxa_fixa %} + R$ {{ valores.taxa_fixa }}{% endif %}, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
+    <tr><td>Taxa do Pix <span class="nota">(taxa fixa do gateway, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
     <tr class="total"><td>Total a pagar agora no Pix</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
     <tr><td>Restante no dia do atendimento (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
   </table>

@@ -1,4 +1,3 @@
-import hashlib
 import json
 from datetime import time, timedelta
 from decimal import Decimal
@@ -31,22 +30,18 @@ from .models import (
     Usuario,
 )
 from .services.agenda import expirar_pedidos_vencidos, verificar_horario_disponivel
-from .services.pagbank import criar_cobranca_pix_pagbank
+from .services.asaas import criar_cobranca_pix_asaas
 from .services.pix import calcular_valores_pix
 
-TOKEN_TESTE = "token-teste-pagbank"
-
-
-def assinar(corpo: bytes, token: str = TOKEN_TESTE) -> str:
-    return hashlib.sha256(token.encode() + b"-" + corpo).hexdigest()
+TOKEN_TESTE = "token-webhook-teste-com-mais-de-32-caracteres"
 
 
 @override_settings(
     PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"],
-    PAGBANK_TOKEN=TOKEN_TESTE,
-    PAGBANK_WEBHOOK_RECONSULTAR=False,
-    PAGBANK_PIX_TAXA_PERCENTUAL="1.89",
-    PAGBANK_PIX_TAXA_FIXA="0.00",
+    ASAAS_API_KEY="chave-teste",
+    ASAAS_WEBHOOK_TOKEN=TOKEN_TESTE,
+    ASAAS_WEBHOOK_RECONSULTAR=False,
+    ASAAS_PIX_TAXA_FIXA="1.99",
 )
 class BaseAgendamentoTest(TestCase):
     def setUp(self):
@@ -112,7 +107,7 @@ class BaseAgendamentoTest(TestCase):
         pagamento = Pagamento.objects.create(
             pedido=pedido,
             tipo=Pagamento.TipoPagamento.SINAL_PIX,
-            gateway_id=f"ORDE_{pedido.pk}",
+            gateway_id=f"pay_{pedido.pk}",
             valor=valores.valor_cobranca,
             valor_sinal_liquido=valores.valor_sinal,
             valor_taxa=valores.valor_taxa,
@@ -121,89 +116,135 @@ class BaseAgendamentoTest(TestCase):
         )
         return pedido, item, pagamento
 
-    def post_webhook(self, pagamento, valor_centavos=None, assinatura="valida"):
+    def post_webhook(
+        self, pagamento, valor_centavos=None, assinatura="valida",
+        evento="PAYMENT_RECEIVED", evento_id=None,
+    ):
         if valor_centavos is None:
             valor_centavos = int(pagamento.valor * 100)
         payload = {
-            "id": pagamento.gateway_id,
-            "charges": [
-                {"status": "PAID", "amount": {"value": valor_centavos}}
-            ],
+            "id": evento_id or f"evt_{pagamento.pk}_{evento}",
+            "event": evento,
+            "payment": {
+                "id": pagamento.gateway_id,
+                "status": "RECEIVED",
+                "value": valor_centavos / 100,
+                "billingType": "PIX",
+            },
         }
-        corpo = json.dumps(payload).encode()
         headers = {}
         if assinatura == "valida":
-            headers["HTTP_X_AUTHENTICITY_TOKEN"] = assinar(corpo)
+            headers["HTTP_ASAAS_ACCESS_TOKEN"] = TOKEN_TESTE
         elif assinatura == "errada":
-            headers["HTTP_X_AUTHENTICITY_TOKEN"] = assinar(corpo, "outro-token")
+            headers["HTTP_ASAAS_ACCESS_TOKEN"] = "token-errado"
         return self.client.post(
-            reverse("webhook_pagbank"),
-            data=corpo,
+            reverse("webhook_asaas"),
+            data=json.dumps(payload),
             content_type="application/json",
             **headers,
         )
 
-
 class TaxaPixTest(BaseAgendamentoTest):
-    def test_exemplo_120_sinal_60_cobranca_6116(self):
+    def test_exemplo_120_sinal_60_cobranca_6199(self):
         valores = calcular_valores_pix(Decimal("120.00"), Decimal("60.00"))
-        self.assertEqual(valores.valor_cobranca, Decimal("61.16"))
-        self.assertEqual(valores.valor_taxa, Decimal("1.16"))
+        self.assertEqual(valores.valor_cobranca, Decimal("61.99"))
+        self.assertEqual(valores.valor_taxa, Decimal("1.99"))
         self.assertEqual(valores.valor_restante, Decimal("60.00"))
 
-    def test_liquido_nunca_abaixo_do_sinal(self):
+    def test_liquido_igual_ao_sinal(self):
         for total in ("80.00", "99.90", "120.00", "189.00", "369.00", "489.00"):
             total = Decimal(total)
             sinal = (total / 2).quantize(Decimal("0.01"))
             valores = calcular_valores_pix(total, sinal)
-            liquido = valores.valor_cobranca * (1 - Decimal("0.0189"))
-            self.assertGreaterEqual(liquido, sinal, total)
+            liquido = valores.valor_cobranca - Decimal("1.99")
+            self.assertEqual(liquido, sinal, total)
 
-    def test_taxa_fixa_e_sem_taxa(self):
+    def test_taxa_promocional_e_sem_taxa(self):
         valores = calcular_valores_pix(
-            Decimal("100.00"), Decimal("50.00"),
-            taxa_percentual=Decimal("0"), taxa_fixa=Decimal("0.40"),
+            Decimal("100.00"), Decimal("50.00"), taxa_fixa=Decimal("0.99")
         )
-        self.assertEqual(valores.valor_cobranca, Decimal("50.40"))
+        self.assertEqual(valores.valor_cobranca, Decimal("50.99"))
         valores = calcular_valores_pix(
-            Decimal("100.00"), Decimal("50.00"),
-            taxa_percentual=Decimal("0"), taxa_fixa=Decimal("0"),
+            Decimal("100.00"), Decimal("50.00"), taxa_fixa=Decimal("0")
         )
         self.assertEqual(valores.valor_cobranca, Decimal("50.00"))
         self.assertEqual(valores.valor_taxa, Decimal("0.00"))
 
-    @patch("core.services.pagbank.requests.post")
-    def test_cobranca_pagbank_com_taxa_e_idempotencia(self, post):
+    @patch("core.services.asaas.requests.request")
+    def test_cobranca_asaas_com_taxa_cliente_e_qrcode(self, requisitar):
         pedido, _, _ = self.criar_pedido()
         pedido.pagamentos.all().delete()
-        resposta = Mock(status_code=201)
-        resposta.json.return_value = {
-            "id": "ORDE_123",
-            "qr_codes": [
-                {
-                    "text": "000201pix",
-                    "links": [
-                        {"href": "https://exemplo/qr.png", "media": "image/png"}
-                    ],
-                }
-            ],
-            "customer": {"tax_id": "52998224725", "email": "a@b.com"},
-        }
-        post.return_value = resposta
-        pagamento = criar_cobranca_pix_pagbank(pedido)
-        self.assertEqual(pagamento.valor, Decimal("61.16"))
+
+        def resposta(status, dados):
+            mock = Mock(status_code=status, content=b"{}")
+            mock.json.return_value = dados
+            return mock
+
+        requisitar.side_effect = [
+            # POST /customers
+            resposta(200, {"id": "cus_123", "cpfCnpj": "52998224725"}),
+            # GET /payments?externalReference= (nada existente)
+            resposta(200, {"data": []}),
+            # POST /payments
+            resposta(200, {
+                "id": "pay_123", "status": "PENDING", "value": 61.99,
+                "customer": "cus_123",
+            }),
+            # GET /payments/pay_123/pixQrCode
+            resposta(200, {
+                "encodedImage": "aW1hZ2Vt",
+                "payload": "000201pix",
+                "expirationDate": "2027-12-26 23:59:59",
+            }),
+        ]
+        pagamento = criar_cobranca_pix_asaas(pedido)
+        self.assertEqual(pagamento.valor, Decimal("61.99"))
         self.assertEqual(pagamento.valor_sinal_liquido, Decimal("60.00"))
-        self.assertEqual(pagamento.valor_taxa, Decimal("1.16"))
-        kwargs = post.call_args.kwargs
-        self.assertEqual(kwargs["json"]["qr_codes"][0]["amount"]["value"], 6116)
-        self.assertIn("x-idempotency-key", kwargs["headers"])
-        # Payload guardado sanitizado, sem CPF/e-mail.
-        self.assertNotIn("tax_id", json.dumps(pagamento.payload_webhook))
+        self.assertEqual(pagamento.valor_taxa, Decimal("1.99"))
+        self.assertEqual(pagamento.gateway_id, "pay_123")
+        self.assertEqual(pagamento.pix_copia_e_cola, "000201pix")
+        self.assertTrue(
+            pagamento.pix_qr_code_url.startswith("data:image/png;base64,")
+        )
+        chamadas = requisitar.call_args_list
+        corpo_cliente = chamadas[0].kwargs["json"]
+        self.assertTrue(corpo_cliente["notificationDisabled"])
+        self.assertEqual(corpo_cliente["cpfCnpj"], "52998224725")
+        corpo_cobranca = chamadas[2].kwargs["json"]
+        self.assertEqual(corpo_cobranca["billingType"], "PIX")
+        self.assertEqual(corpo_cobranca["value"], 61.99)
+        self.assertEqual(corpo_cobranca["customer"], "cus_123")
+        self.assertIn("access_token", chamadas[0].kwargs["headers"])
+        # Customer guardado para reaproveitar; payload sem CPF.
+        self.cliente.refresh_from_db()
+        self.assertEqual(self.cliente.asaas_customer_id, "cus_123")
         self.assertNotIn("52998224725", json.dumps(pagamento.payload_webhook))
 
+    @patch("core.services.asaas.requests.request")
+    def test_cliente_asaas_reaproveitado_sem_novo_cadastro(self, requisitar):
+        pedido, _, _ = self.criar_pedido()
+        pedido.pagamentos.all().delete()
+        self.cliente.asaas_customer_id = "cus_existente"
+        self.cliente.save(update_fields=["asaas_customer_id"])
+
+        def resposta(dados):
+            mock = Mock(status_code=200, content=b"{}")
+            mock.json.return_value = dados
+            return mock
+
+        requisitar.side_effect = [
+            resposta({"data": []}),
+            resposta({"id": "pay_456", "status": "PENDING", "value": 61.99}),
+            resposta({"encodedImage": "aW1hZ2Vt", "payload": "000201pix"}),
+        ]
+        criar_cobranca_pix_asaas(pedido)
+        caminhos = [c.args[1] for c in requisitar.call_args_list]
+        self.assertFalse(any(c.endswith("/customers") for c in caminhos))
+        corpo = requisitar.call_args_list[1].kwargs["json"]
+        self.assertEqual(corpo["customer"], "cus_existente")
 
 class WebhookTest(BaseAgendamentoTest):
-    def test_sem_assinatura_recusa_e_nao_confirma(self):
+    def test_sem_token_recusa_e_nao_confirma(self):
         pedido, item, pagamento = self.criar_pedido()
         resposta = self.post_webhook(pagamento, assinatura="nenhuma")
         self.assertEqual(resposta.status_code, 401)
@@ -214,14 +255,14 @@ class WebhookTest(BaseAgendamentoTest):
             EventoWebhook.objects.filter(autenticado=False).exists()
         )
 
-    def test_assinatura_errada_recusa(self):
+    def test_token_errado_recusa(self):
         _, _, pagamento = self.criar_pedido()
         resposta = self.post_webhook(pagamento, assinatura="errada")
         self.assertEqual(resposta.status_code, 401)
         pagamento.refresh_from_db()
         self.assertEqual(pagamento.status, Pagamento.StatusPagamento.PENDENTE)
 
-    def test_assinatura_valida_confirma_e_e_idempotente(self):
+    def test_token_valido_confirma_e_e_idempotente(self):
         pedido, item, pagamento = self.criar_pedido()
         resposta = self.post_webhook(pagamento)
         self.assertEqual(resposta.status_code, 200)
@@ -233,6 +274,30 @@ class WebhookTest(BaseAgendamentoTest):
 
         resposta2 = self.post_webhook(pagamento)
         self.assertEqual(resposta2.json()["status"], "ja_processado")
+
+    def test_evento_nao_confirmacao_e_ignorado(self):
+        pedido, item, pagamento = self.criar_pedido()
+        resposta = self.post_webhook(pagamento, evento="PAYMENT_CREATED")
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(resposta.json()["status"], "ignorado")
+        pagamento.refresh_from_db()
+        self.assertEqual(pagamento.status, Pagamento.StatusPagamento.PENDENTE)
+
+    def test_reconciliacao_confirma_pendente(self):
+        pedido, item, pagamento = self.criar_pedido()
+        with patch(
+            "core.management.commands.reconciliar_pagamentos_asaas"
+            ".consultar_cobranca_asaas",
+            return_value={
+                "id": pagamento.gateway_id,
+                "status": "RECEIVED",
+                "value": float(pagamento.valor),
+            },
+        ):
+            call_command("reconciliar_pagamentos_asaas", verbosity=0)
+        pagamento.refresh_from_db(); pedido.refresh_from_db()
+        self.assertEqual(pagamento.status, Pagamento.StatusPagamento.PAGO)
+        self.assertEqual(pedido.status, Pedido.StatusPedido.PAGO_PARCIAL)
 
     def test_valor_divergente_vai_para_tratamento_manual(self):
         pedido, item, pagamento = self.criar_pedido()
@@ -397,7 +462,7 @@ class PaginasTest(BaseAgendamentoTest):
         self.criar_pedido()
         self.client.force_login(self.cliente)
         resposta = self.client.get(reverse("realizar_pagamento"))
-        self.assertContains(resposta, "61,16")
+        self.assertContains(resposta, "61,99")
         self.assertContains(resposta, "Taxa do Pix")
         self.assertContains(resposta, "000201pix-teste")
 
@@ -440,7 +505,7 @@ class DocumentosLegaisTest(BaseAgendamentoTest):
         # Prazos vêm da configuração real (15 min / 8h no setUp).
         self.assertContains(resposta, "15 minutos")
         self.assertContains(resposta, "8 horas antes")
-        self.assertContains(resposta, "R$ 61,16")
+        self.assertContains(resposta, "R$ 61,99")
         self.assertContains(resposta, reverse("politica_privacidade"))
 
     def test_links_nos_consentimentos_e_rodape(self):
@@ -502,7 +567,7 @@ class DocumentosLegaisTest(BaseAgendamentoTest):
         self.assertIsNone(pedido.aceitou_termos_em)
 
         with patch(
-            "core.views.cliente.criar_cobranca_pix_pagbank",
+            "core.views.cliente.criar_cobranca_pix_asaas",
             return_value=pagamento,
         ):
             # Cobrança pendente já existe; o aceite é o que está em teste.
