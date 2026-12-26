@@ -1,6 +1,8 @@
 from django.db import models
 from django.utils.text import slugify
 
+from ..validators import validar_imagem_upload
+
 
 class CategoriaServico(models.Model):
     """Agrupa serviços (Relaxantes, Alívio de tensões, Head Spa, etc.)."""
@@ -39,7 +41,10 @@ class Servico(models.Model):
         help_text="Duração real do atendimento em minutos."
     )
     descricao = models.TextField()
-    imagem = models.ImageField(upload_to="servicos/", null=True, blank=True)
+    imagem = models.ImageField(
+        upload_to="servicos/", null=True, blank=True,
+        validators=[validar_imagem_upload],
+    )
     ativo = models.BooleanField(default=True)
     exibir_publicamente = models.BooleanField(
         default=True,

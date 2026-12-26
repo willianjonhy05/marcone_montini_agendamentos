@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+db.sqlite3
+media
+staticfiles
+venv
+.venv
+*.zip
+README-PATCH*.md

@@ -1,0 +1,39 @@
+# Deployment na VPS: web (Django/Gunicorn) + db (PostgreSQL).
+# O Nginx do host fica na frente (HTTPS + proxy para 127.0.0.1:8000 e
+# /media/ direto do volume). Variáveis vêm do .env ao lado deste arquivo
+# (copie .env.example e preencha a seção de produção). NUNCA commite o .env.
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - media:/app/media
+      - staticfiles:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-marcone_agendamentos}
+      POSTGRES_USER: ${POSTGRES_USER:-marcone}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-marcone}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  media:
+  staticfiles:

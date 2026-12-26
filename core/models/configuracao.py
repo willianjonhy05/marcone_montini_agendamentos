@@ -2,6 +2,8 @@ import re
 
 from django.db import models
 
+from ..validators import validar_imagem_upload
+
 
 class ConfiguracaoSistema(models.Model):
     """Armazena parâmetros globais e dados institucionais do Marcone Montini."""
@@ -31,6 +33,7 @@ class ConfiguracaoSistema(models.Model):
     foto = models.ImageField(
         upload_to="profissional/",
         blank=True,
+        validators=[validar_imagem_upload],
         null=True,
         help_text=(
             "Foto do profissional exibida na Landing Page e enviada na "
