@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="{% block robots %}noindex, nofollow{% endblock %}">
   {% block canonical %}{% endblock %}
   <title>{% block titulo %}Agendamento{% endblock %} · Marcone Montini</title>
@@ -11,27 +11,35 @@
   <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/agendamento.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% block classe_body %}{% endblock %}">
   <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+
+  {% block estrutura_pagina %}
   <header class="topo">
-    <a class="marca" href="{% url 'home' %}">
-
-      <img src="{% static 'img/logo-monograma-transparente.png' %}" alt="" width="48" height="48">
-      <span class="marca-texto">Marcone Montini</span>
-
+    <a class="marca" href="https://marconemontini.com.br">
+      <img src="{% static 'img/logo-monograma-transparente.png' %}" alt="" width="44" height="44">
+      <span class="marca-texto">
+        Marcone Montini
+        <small>Massoterapia</small>
+      </span>
     </a>
     <button class="nav-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu" hidden>
       <span></span><span></span><span></span>
     </button>
+    <div class="nav-overlay" hidden aria-hidden="true"></div>
     <nav class="nav" id="menu-principal" aria-label="Principal">
       <a href="{% url 'listar_servicos' %}">Serviços</a>
       {% if user.is_authenticated %}
-        {% if user.is_superuser %}<a href="{% url 'painel_dashboard' %}">Painel</a>{% endif %}
+        <a href="{% url 'servicos_selecionados' %}">Minha reserva</a>
         <a href="{% url 'historico_agendamentos' %}">Meus agendamentos</a>
         <a href="{% url 'meu_perfil' %}">Perfil</a>
+        {% if user.is_superuser %}
+          <a class="nav-painel" href="{% url 'painel_dashboard' %}">Painel</a>
+        {% endif %}
         <form method="post" action="{% url 'logout' %}" class="nav-sair">
           {% csrf_token %}<button type="submit">Sair</button>
         </form>
@@ -42,7 +50,7 @@
     </nav>
   </header>
 
-  <main class="conteudo {% block classe_conteudo %}{% endblock %}" id="conteudo">
+  <main class="conteudo {% block classe_conteudo %}{% endblock %}" id="conteudo" tabindex="-1">
     {% if messages %}
       <div class="mensagens" role="status" aria-live="polite">
         {% for message in messages %}
@@ -61,9 +69,15 @@
     </svg>
     <p class="assinatura">Desacelere. Seu corpo merece.</p>
     <p>Marcone Montini · Av. Dom Severino, 3116-A, Horto, Teresina/PI</p>
-    <p><a href="{% url 'politica_privacidade' %}">Política de Privacidade</a> · <a href="{% url 'termos_uso' %}">Termos de Uso</a></p>
-    <p>Desenvolvido por <a href="https://primeiraclasse.dev.br" rel="noopener">Primeira Classe Desenvolvimento de Sistemas</a></p>
+    <p class="rodape-links">
+      <a href="{% url 'politica_privacidade' %}">Política de Privacidade</a>
+      <span aria-hidden="true">·</span>
+      <a href="{% url 'termos_uso' %}">Termos de Uso</a>
+    </p>
+    <p class="rodape-dev">Desenvolvido por <a href="https://primeiraclasse.dev.br" rel="noopener">Primeira Classe Desenvolvimento de Sistemas</a></p>
   </footer>
+  {% endblock %}
+
   <script src="{% static 'js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>

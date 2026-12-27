@@ -2,13 +2,42 @@
 {% block titulo %}Editar perfil{% endblock %}
 {% block classe_conteudo %}conteudo-estreito{% endblock %}
 {% block conteudo %}
-<h1>Editar perfil</h1>
-<p class="intro">E-mail e CPF ficam bloqueados por segurança. Para corrigir algum deles, fale pelo WhatsApp.</p>
+<a class="voltar-topo" href="{% url 'meu_perfil' %}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+  Voltar ao perfil
+</a>
+<div class="cabecalho-pagina">
+  <span class="eyebrow">Sua conta</span>
+  <h1>Editar perfil</h1>
+  <p class="intro">E-mail e CPF ficam bloqueados por segurança. Para corrigir algum deles, fale pelo WhatsApp.</p>
+</div>
 <div class="painel">
-  <form method="post">
+  <form method="post" novalidate>
     {% csrf_token %}
-    {{ form.as_p }}
-    <button class="botao botao-dourado" type="submit">Salvar</button>
+    {% if form.errors %}
+      <div class="erros-resumo" role="alert">
+        <strong>Confira os dados antes de salvar:</strong>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+    <div class="campo {% if form.nome_completo.errors %}campo-erro{% endif %}">
+      <label for="{{ form.nome_completo.id_for_label }}">{{ form.nome_completo.label }}</label>
+      {{ form.nome_completo }}
+      {{ form.nome_completo.errors }}
+    </div>
+    <div class="campo-grid-2">
+      <div class="campo {% if form.telefone.errors %}campo-erro{% endif %}">
+        <label for="{{ form.telefone.id_for_label }}">{{ form.telefone.label }}</label>
+        {{ form.telefone }}
+        {{ form.telefone.errors }}
+      </div>
+      <div class="campo {% if form.data_nascimento.errors %}campo-erro{% endif %}">
+        <label for="{{ form.data_nascimento.id_for_label }}">{{ form.data_nascimento.label }}</label>
+        {{ form.data_nascimento }}
+        {{ form.data_nascimento.errors }}
+      </div>
+    </div>
+    <button class="botao botao-dourado botao-bloco" type="submit" style="margin-top:1.25rem">Salvar alterações</button>
   </form>
 </div>
 {% endblock %}

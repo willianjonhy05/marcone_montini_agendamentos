@@ -76,6 +76,7 @@ class BloqueioAgendaForm(forms.ModelForm):
             "data_fim": DATA_INPUT,
             "hora_inicio": HORA_INPUT,
             "hora_fim": HORA_INPUT,
+            "motivo": forms.TextInput(attrs={"placeholder": "Ex.: Feriado municipal, folga pessoal…"}),
         }
 
 
@@ -112,6 +113,13 @@ class ServicoForm(forms.ModelForm):
             "imagem": "Foto do serviço",
             "ativo": "Serviço ativo",
             "exibir_publicamente": "Aparece no site/catálogo online",
+        }
+        widgets = {
+            "categoria": forms.Select(),
+            "nome": forms.TextInput(attrs={"placeholder": "Ex.: Massagem Relaxante"}),
+            "preco": forms.NumberInput(attrs={"inputmode": "decimal", "step": "0.01", "min": "0", "placeholder": "120.00"}),
+            "duracao_minutos": forms.NumberInput(attrs={"inputmode": "numeric", "step": "5", "min": "10", "placeholder": "60"}),
+            "descricao": forms.Textarea(attrs={"rows": 3, "placeholder": "Descreva brevemente o serviço e seus benefícios…"}),
         }
         help_texts = {
             "exibir_publicamente": (

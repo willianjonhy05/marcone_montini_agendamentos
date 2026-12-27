@@ -2,18 +2,25 @@
 {% block titulo_painel %}Cancelar agendamento{% endblock %}
 {% block cabecalho %}Cancelar agendamento{% endblock %}
 {% block painel %}
-<div class="cartao">
-  <p><strong>{{ item.servico.nome }}</strong> · {{ item.pedido.cliente.nome_completo }}</p>
-  <p class="quando">{{ item.data_hora_inicio|date:"d/m/Y H:i" }} · R$ {{ item.preco_no_momento }}</p>
-  <p>Se o sinal já foi pago, ele vai para a fila “Pagamentos pendentes” para
-     você definir o destino (reembolso ou crédito). Nada é reembolsado sozinho.</p>
-</div>
-<form method="post" class="cartao formulario-painel">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <div class="acoes">
-    <button class="botao botao-perigo" type="submit">Cancelar agendamento</button>
-    <a class="botao botao-claro" href="{% url 'painel_agenda_dia' %}">Voltar</a>
+<div class="form-painel-wrapper">
+  <div class="cartao" style="margin-bottom:1.15rem">
+    <p><strong>{{ item.servico.nome }}</strong> · {{ item.pedido.cliente.nome_completo }}</p>
+    <p class="quando">{{ item.data_hora_inicio|date:"d/m/Y H:i" }} · R$ {{ item.preco_no_momento }}</p>
+    <p class="mensagem mensagem-warning" style="margin-top:.5rem">Se o sinal já foi pago, ele será enviado para a fila “Pagamentos pendentes” para você definir o destino (reembolso ou crédito). Nada é reembolsado automaticamente.</p>
   </div>
-</form>
+  <form method="post" class="painel formulario-painel">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="erros-resumo" role="alert">
+        <strong>Verifique o motivo informado:</strong>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+    {{ form.as_p }}
+    <div class="acoes">
+      <button class="botao botao-perigo" type="submit">Cancelar agendamento</button>
+      <a class="botao botao-suave" href="{% url 'painel_agenda_dia' %}">Voltar</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

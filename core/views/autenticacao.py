@@ -1,3 +1,5 @@
+import re
+
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.shortcuts import redirect, render
@@ -15,7 +17,15 @@ def cadastro_cliente(request):
         return redirect("home")
 
     if request.method == "POST":
-        form = CadastroClienteForm(request.POST)
+        dados = request.POST.copy()
+        if "cpf" in dados:
+            dados["cpf"] = re.sub(r"\D", "", dados.get("cpf", ""))
+        if "telefone" in dados:
+            tel = re.sub(r"\D", "", dados.get("telefone", ""))
+            if len(tel) in (12, 13) and tel.startswith("55"):
+                tel = tel[2:]
+            dados["telefone"] = tel
+        form = CadastroClienteForm(dados)
         if form.is_valid():
             usuario = form.save()
             login(request, usuario)

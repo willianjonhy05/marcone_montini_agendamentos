@@ -39,13 +39,30 @@ class CadastroClienteForm(UserCreationForm):
         required=True,
         label="CPF",
         help_text="Necessário para emissão da cobrança Pix.",
-        widget=forms.TextInput(attrs={"placeholder": "000.000.000-00"}),
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "000.000.000-00",
+                "inputmode": "numeric",
+                "autocomplete": "off",
+                "maxlength": "14",
+                "data-mascara": "cpf",
+            }
+        ),
     )
     telefone = forms.CharField(
         max_length=20,
         required=True,
         label="WhatsApp / Telefone",
-        widget=forms.TextInput(attrs={"placeholder": "(86) 99999-9999"}),
+        widget=forms.TextInput(
+            attrs={
+                "type": "tel",
+                "placeholder": "(86) 99999-9999",
+                "inputmode": "numeric",
+                "autocomplete": "tel",
+                "maxlength": "15",
+                "data-mascara": "telefone",
+            }
+        ),
     )
     data_nascimento = forms.DateField(
         required=False,
@@ -100,6 +117,19 @@ class CadastroClienteForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         for campo in self.fields.values():
             campo.widget.attrs.setdefault("class", "form-control")
+        self.fields["nome_completo"].widget.attrs.setdefault("placeholder", "Seu nome completo")
+        self.fields["nome_completo"].widget.attrs.setdefault("autocomplete", "name")
+        self.fields["email"].widget.attrs.setdefault("placeholder", "seu@email.com")
+        self.fields["email"].widget.attrs.setdefault("autocomplete", "email")
+        self.fields["email"].widget.attrs.setdefault("autocapitalize", "none")
+        self.fields["email"].widget.attrs.setdefault("autocorrect", "off")
+        self.fields["email"].widget.attrs.setdefault("spellcheck", "false")
+        self.fields["password1"].widget.attrs.setdefault("placeholder", "Crie uma senha segura")
+        self.fields["password1"].widget.attrs.setdefault("autocomplete", "new-password")
+        self.fields["password2"].widget.attrs.setdefault("placeholder", "Repita a senha")
+        self.fields["password2"].widget.attrs.setdefault("autocomplete", "new-password")
+        # Garante maxlength visual exato para "(XX) XXXXX-XXXX" mesmo com max_length=20 no field.
+        self.fields["telefone"].widget.attrs["maxlength"] = "15"
 
     def clean_email(self):
         email = self.cleaned_data.get("email", "").strip().lower()
@@ -157,6 +187,9 @@ class LoginForm(forms.Form):
                 "class": "form-control",
                 "placeholder": "seu@email.com",
                 "autocomplete": "email",
+                "autocapitalize": "none",
+                "autocorrect": "off",
+                "spellcheck": "false",
             }
         ),
     )
@@ -200,9 +233,15 @@ class LoginForm(forms.Form):
 
 
 class TrocarSenhaForm(PasswordChangeForm):
-    """Formulário de alteração de senha com estilização Bootstrap."""
+    """Formulário de alteração de senha com estilização semântica."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for campo in self.fields.values():
-            campo.widget.attrs.setdefault("class", "form-control")    
+            campo.widget.attrs.setdefault("class", "form-control")
+        self.fields["old_password"].widget.attrs.setdefault("autocomplete", "current-password")
+        self.fields["old_password"].widget.attrs.setdefault("placeholder", "Sua senha atual")
+        self.fields["new_password1"].widget.attrs.setdefault("autocomplete", "new-password")
+        self.fields["new_password1"].widget.attrs.setdefault("placeholder", "Nova senha")
+        self.fields["new_password2"].widget.attrs.setdefault("autocomplete", "new-password")
+        self.fields["new_password2"].widget.attrs.setdefault("placeholder", "Repita a nova senha")

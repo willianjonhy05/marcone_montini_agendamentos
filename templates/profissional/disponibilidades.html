@@ -1,18 +1,22 @@
 {% extends "profissional/base_painel.html" %}
 {% block titulo_painel %}Horários de atendimento{% endblock %}
 {% block cabecalho %}Horários de atendimento{% endblock %}
+{% block cabecalho_acao %}
+<div class="painel-cabecalho-acao">
+  <a class="botao botao-dourado" href="{% url 'painel_disponibilidade_nova' %}">+ Novo horário</a>
+</div>
+{% endblock %}
 {% block painel %}
-<p class="intro">Grade semanal normal. Folgas e feriados você fecha em “Folgas e feriados”.</p>
-<div class="acoes"><a class="botao botao-dourado" href="{% url 'painel_disponibilidade_nova' %}">+ Novo horário</a></div>
+<p class="intro">Grade semanal regular. Para fechar um dia específico ou feriado, use <a href="{% url 'painel_bloqueios' %}">Folgas e feriados</a>.</p>
 {% include "profissional/_busca.html" with placeholder="Buscar dia da semana…" %}
 {% if pagina %}
-<div class="tabela-rolavel"><table class="tabela">
-<thead><tr><th>Dia</th><th>Horário</th><th>Aberto?</th><th class="acoes-coluna">Ações</th></tr></thead>
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Lista de horários de atendimento"><table class="tabela">
+<thead><tr><th>Dia</th><th>Horário</th><th>Status</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for d in pagina %}<tr>
-  <td data-label="Dia">{{ d.get_dia_semana_display }}</td>
-  <td data-label="Horário">{{ d.hora_inicio|time:"H:i" }} às {{ d.hora_fim|time:"H:i" }}</td>
-  <td data-label="Aberto?">{% if d.ativo %}Sim{% else %}Não{% endif %}</td>
+  <td data-label="Dia"><strong>{{ d.get_dia_semana_display }}</strong></td>
+  <td data-label="Horário" style="font-variant-numeric:tabular-nums">{{ d.hora_inicio|time:"H:i" }} às {{ d.hora_fim|time:"H:i" }}</td>
+  <td data-label="Status">{% if d.ativo %}<span class="selo selo-sim">Aberto</span>{% else %}<span class="selo selo-nao">Fechado</span>{% endif %}</td>
   <td class="acoes-celula" data-label="Ações">
     <a class="botao botao-claro" href="{% url 'painel_disponibilidade_editar' d.pk %}">Editar</a>
     <a class="botao botao-perigo" href="{% url 'painel_disponibilidade_excluir' d.pk %}">Apagar</a>

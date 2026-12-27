@@ -1,16 +1,21 @@
 {% extends "profissional/base_painel.html" %}
 {% block titulo_painel %}Categorias{% endblock %}
 {% block cabecalho %}Categorias de serviço{% endblock %}
+{% block cabecalho_acao %}
+<div class="painel-cabecalho-acao">
+  <a class="botao botao-dourado" href="{% url 'painel_categoria_nova' %}">+ Nova categoria</a>
+</div>
+{% endblock %}
 {% block painel %}
-<div class="acoes"><a class="botao botao-dourado" href="{% url 'painel_categoria_nova' %}">+ Nova categoria</a></div>
 {% include "profissional/_busca.html" with placeholder="Buscar categoria…" %}
 {% if pagina %}
-<div class="tabela-rolavel"><table class="tabela">
-<thead><tr><th>Nome</th><th>Ordem</th><th>Ativa?</th><th class="acoes-coluna">Ações</th></tr></thead>
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Lista de categorias"><table class="tabela">
+<thead><tr><th>Nome</th><th>Ordem</th><th>Status</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for c in pagina %}<tr>
-  <td data-label="Nome">{{ c.nome }}</td><td data-label="Ordem">{{ c.ordem_exibicao }}</td>
-  <td data-label="Ativa?">{% if c.ativo %}Sim{% else %}Não{% endif %}</td>
+  <td data-label="Nome"><strong>{{ c.nome }}</strong></td>
+  <td data-label="Ordem" style="font-variant-numeric:tabular-nums">{{ c.ordem_exibicao }}</td>
+  <td data-label="Status">{% if c.ativo %}<span class="selo selo-sim">Ativa</span>{% else %}<span class="selo selo-nao">Inativa</span>{% endif %}</td>
   <td class="acoes-celula" data-label="Ações">
     <a class="botao botao-claro" href="{% url 'painel_categoria_editar' c.pk %}">Editar</a>
     <a class="botao botao-perigo" href="{% url 'painel_categoria_excluir' c.pk %}">Apagar</a>

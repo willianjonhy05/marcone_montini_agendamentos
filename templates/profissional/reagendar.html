@@ -2,28 +2,62 @@
 {% block titulo_painel %}Reagendar{% endblock %}
 {% block cabecalho %}Reagendar atendimento{% endblock %}
 {% block painel %}
-<div class="cartao">
-  <p><strong>{{ item.servico.nome }}</strong> · {{ item.pedido.cliente.nome_completo }}</p>
-  <p class="quando">Horário atual: {{ item.data_hora_inicio|date:"d/m/Y H:i" }} ({{ item.get_status_display }})</p>
-  <form method="get" class="form-inline">
-    <label>Ver horários livres do dia
-      <input type="date" name="data" value="{{ data_escolhida|date:'Y-m-d' }}">
-    </label>
-    <button class="botao botao-claro" type="submit">Ver</button>
-  </form>
-  {% if horarios_livres %}
-    <p>Horários livres em {{ data_escolhida|date:"d/m/Y" }}:
-    {% for h in horarios_livres %}<span class="chip">{{ h }}</span> {% endfor %}</p>
-  {% else %}
-    <p class="vazio">Nenhum horário livre em {{ data_escolhida|date:"d/m/Y" }}.</p>
-  {% endif %}
-</div>
-<form method="post" class="cartao formulario-painel">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <div class="acoes">
-    <button class="botao botao-dourado" type="submit">Confirmar novo horário</button>
-    <a class="botao botao-claro" href="{% url 'painel_agenda_dia' %}">Voltar</a>
+<div class="form-painel-wrapper">
+  <div class="cartao" style="margin-bottom:1.15rem">
+    <div class="item-linha">
+      <strong>{{ item.servico.nome }} · {{ item.pedido.cliente.nome_completo }}</strong>
+      {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}
+    </div>
+    <p class="quando">Horário atual: {{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }}</p>
+    <div class="form-secao" style="margin-top:.85rem;padding-top:.85rem">
+      <form method="get" class="form-inline" style="width:100%">
+        <label for="consultar-dia">Consultar horários livres em outra data
+          <input id="consultar-dia" type="date" name="data" value="{{ data_escolhida|date:'Y-m-d' }}">
+        </label>
+        <button class="botao botao-claro" type="submit">Consultar</button>
+      </form>
+      {% if horarios_livres %}
+        <p class="nota" style="margin:.85rem 0 .25rem">Toque em um horário livre em <strong>{{ data_escolhida|date:"d/m/Y" }}</strong> para preencher automaticamente:</p>
+        <div class="reagendar-chips" data-reagendar-chips data-data="{{ data_escolhida|date:'Y-m-d' }}">
+          {% for h in horarios_livres %}
+            <button type="button" data-hora="{{ h }}" aria-pressed="false">{{ h }}</button>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="vazio" style="margin:.85rem 0 0">Nenhum horário livre em {{ data_escolhida|date:"d/m/Y" }}.</p>
+      {% endif %}
+    </div>
   </div>
-</form>
+
+  <form method="post" class="painel formulario-painel">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="erros-resumo" role="alert">
+        <strong>Confira os dados antes de confirmar:</strong>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+    <div class="campo-grid-2">
+      <div class="campo {% if form.data.errors %}campo-erro{% endif %}">
+        <label for="{{ form.data.id_for_label }}">{{ form.data.label }}</label>
+        {{ form.data }}
+        {{ form.data.errors }}
+      </div>
+      <div class="campo {% if form.hora.errors %}campo-erro{% endif %}">
+        <label for="{{ form.hora.id_for_label }}">{{ form.hora.label }}</label>
+        {{ form.hora }}
+        {{ form.hora.errors }}
+      </div>
+    </div>
+    <div class="campo {% if form.motivo.errors %}campo-erro{% endif %}" style="margin-top:1rem">
+      <label for="{{ form.motivo.id_for_label }}">{{ form.motivo.label }}</label>
+      {{ form.motivo }}
+      {{ form.motivo.errors }}
+    </div>
+    <div class="acoes">
+      <button class="botao botao-dourado" type="submit">Confirmar novo horário</button>
+      <a class="botao botao-suave" href="{% url 'painel_agenda_dia' %}">Voltar</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

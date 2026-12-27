@@ -2,17 +2,21 @@
 {% block titulo_painel %}Resolver pagamento{% endblock %}
 {% block cabecalho %}Resolver pagamento{% endblock %}
 {% block painel %}
-<div class="cartao">
-  <p><strong>{{ pagamento.pedido.cliente.nome_completo }}</strong> ·
-     cobrado R$ {{ pagamento.valor }} (sinal líquido R$ {{ pagamento.valor_sinal_liquido }})</p>
-  {% if pagamento.resolucao_manual %}<p class="obs">{{ pagamento.resolucao_manual }}</p>{% endif %}
-</div>
-<form method="post" class="cartao formulario-painel">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <div class="acoes">
-    <button class="botao botao-dourado" type="submit">Registrar desfecho</button>
-    <a class="botao botao-claro" href="{% url 'painel_tratamento_manual' %}">Voltar</a>
+<div class="form-painel-wrapper">
+  <div class="cartao" style="margin-bottom:1.15rem">
+    <p><strong>{{ pagamento.pedido.cliente.nome_completo }}</strong> · cobrado R$ {{ pagamento.valor }} (sinal líquido R$ {{ pagamento.valor_sinal_liquido }})</p>
+    {% if pagamento.resolucao_manual %}<p class="obs">{{ pagamento.resolucao_manual }}</p>{% endif %}
   </div>
-</form>
+  <form method="post" class="painel formulario-painel">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="erros-resumo" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {{ form.as_p }}
+    <div class="acoes">
+      <button class="botao botao-dourado" type="submit">Registrar desfecho</button>
+      <a class="botao botao-suave" href="{% url 'painel_tratamento_manual' %}">Voltar</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

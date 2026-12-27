@@ -1,19 +1,28 @@
 {% extends "profissional/base_painel.html" %}
 {% block titulo_painel %}Configurações{% endblock %}
-{% block cabecalho %}Configurações e dados do profissional{% endblock %}
+{% block cabecalho %}Configurações do profissional{% endblock %}
 {% block painel %}
-{% if config.foto %}<p><img src="{{ config.foto.url }}" alt="Foto atual do profissional" class="foto-preview"></p>{% endif %}
-<form method="post" enctype="multipart/form-data" class="cartao formulario-painel">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <div class="acoes"><button class="botao botao-dourado" type="submit">Salvar configurações</button></div>
-</form>
-<div class="cartao">
-  <h2>Taxa do Pix (somente leitura)</h2>
-  <p>Taxa fixa por Pix recebido: <strong>R$ {{ taxa_pix_fixa }}</strong>
-     (acrescida ao sinal cobrado do cliente).</p>
-  <p class="quando">A taxa é acrescida ao sinal cobrado do cliente. Para mudar,
-  ajuste no arquivo de ambiente (.env) do servidor — não é editável por esta tela
-  por segurança.</p>
+<div class="form-painel-wrapper">
+  {% if config.foto %}
+    <img src="{{ config.foto.url }}" alt="Foto atual do profissional" class="foto-preview">
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" class="painel formulario-painel">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="erros-resumo" role="alert">
+        <strong>Verifique os campos destacados abaixo:</strong>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+    {{ form.as_p }}
+    <div class="acoes">
+      <button class="botao botao-dourado" type="submit">Salvar configurações</button>
+    </div>
+  </form>
+  <div class="painel" style="margin-top:1.15rem">
+    <h2 style="margin-top:0">Taxa do Pix (somente leitura)</h2>
+    <p>Taxa fixa por Pix recebido: <strong style="color:var(--dourado-claro)">R$ {{ taxa_pix_fixa }}</strong> (acrescida ao sinal cobrado do cliente).</p>
+    <p class="nota" style="margin-bottom:0">Por segurança, essa taxa é configurada no arquivo de ambiente (<code>.env</code>) do servidor e não pode ser alterada por esta tela.</p>
+  </div>
 </div>
 {% endblock %}

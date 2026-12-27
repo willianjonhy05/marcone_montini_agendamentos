@@ -4,15 +4,17 @@
 {% block painel %}
 {% include "profissional/_busca.html" with placeholder="Buscar por nome, telefone ou e-mail…" %}
 {% if pagina %}
-<div class="tabela-rolavel"><table class="tabela">
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Lista de clientes"><table class="tabela">
 <thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Desde</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for c in pagina %}<tr>
-  <td data-label="Nome">{{ c.nome_completo }}</td><td data-label="Telefone">{{ c.telefone }}</td><td data-label="E-mail">{{ c.email }}</td>
-  <td data-label="Desde">{{ c.criado_em|date:"d/m/Y" }}</td>
+  <td data-label="Nome"><strong>{{ c.nome_completo }}</strong></td>
+  <td data-label="Telefone" style="font-variant-numeric:tabular-nums">{{ c.telefone }}</td>
+  <td data-label="E-mail">{{ c.email }}</td>
+  <td data-label="Desde" style="font-variant-numeric:tabular-nums">{{ c.criado_em|date:"d/m/Y" }}</td>
   <td class="acoes-celula" data-label="Ações">
     <a class="botao botao-claro" href="{% url 'painel_cliente_detalhe' c.pk %}">Ver perfil</a>
-    <a class="botao botao-claro" href="{% url 'painel_cliente_anamnese' c.pk %}">Ficha de saúde</a>
+    <a class="botao botao-suave" href="{% url 'painel_cliente_anamnese' c.pk %}">Ficha</a>
   </td></tr>{% endfor %}
 </tbody></table></div>
 {% include "profissional/_paginacao.html" %}

@@ -2,24 +2,34 @@
 {% block titulo %}Detalhes do agendamento{% endblock %}
 {% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
-<h1>{{ item.servico.nome }}</h1>
-<p>{% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}</p>
+<a class="voltar-topo" href="{% url 'historico_agendamentos' %}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+  Voltar aos agendamentos
+</a>
+<div class="cabecalho-pagina">
+  <div class="cabecalho-topo">
+    <h1>{{ item.servico.nome }}</h1>
+    {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}
+  </div>
+</div>
 <div class="painel dados-lista">
-  <p><strong>Quando:</strong> {{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }} ({{ item.servico.duracao_minutos }} min)</p>
-  <p><strong>Valor:</strong> R$ {{ item.preco_no_momento }} · sinal de 50% via Pix, restante presencial</p>
-  {% if config.endereco %}<p><strong>Local:</strong> {{ config.endereco }}</p>{% endif %}
-  {% if item.observacao_cliente %}<p><strong>Sua observação:</strong> {{ item.observacao_cliente }}</p>{% endif %}
+  <p><strong>Data e horário</strong> <span>{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }} ({{ item.servico.duracao_minutos }} min)</span></p>
+  <p><strong>Valor</strong> <span>R$ {{ item.preco_no_momento }} · sinal de 50% via Pix, restante presencial</span></p>
+  {% if config.endereco %}<p><strong>Local</strong> <span>{{ config.endereco }}</span></p>{% endif %}
+  {% if item.observacao_cliente %}<p><strong>Sua observação</strong> <span>{{ item.observacao_cliente }}</span></p>{% endif %}
 </div>
 {% if solicitacoes %}
   <h2>Solicitações de reagendamento</h2>
+  <div class="lista-itens">
   {% for s in solicitacoes %}
-    <p class="mensagem">Novo horário pedido: {{ s.nova_data_hora_inicio|date:"d/m/Y" }} às {{ s.nova_data_hora_inicio|date:"H:i" }} — {{ s.get_status_display }}{% if s.resposta_profissional %}. Resposta: {{ s.resposta_profissional }}{% endif %}</p>
+    <p class="mensagem">Novo horário pedido: <strong>{{ s.nova_data_hora_inicio|date:"d/m/Y" }} às {{ s.nova_data_hora_inicio|date:"H:i" }}</strong> — {{ s.get_status_display }}{% if s.resposta_profissional %}. Resposta: {{ s.resposta_profissional }}{% endif %}</p>
   {% endfor %}
+  </div>
 {% endif %}
 <div class="acoes">
   {% if pode_reagendar %}<a class="botao botao-dourado" href="{% url 'solicitar_reagendamento' item.pk %}">Solicitar reagendamento</a>{% endif %}
   {% if item.status == 'AGUARDANDO_PAGAMENTO' %}<a class="botao botao-dourado" href="{% url 'realizar_pagamento' %}">Pagar sinal via Pix</a>{% endif %}
   <a class="botao botao-claro" href="{% url 'imprimir_agendamento' item.pk %}">Imprimir / PDF</a>
-  <a class="botao botao-claro" href="{% url 'historico_agendamentos' %}">Voltar</a>
+  <a class="botao botao-suave" href="{% url 'historico_agendamentos' %}">Voltar</a>
 </div>
 {% endblock %}

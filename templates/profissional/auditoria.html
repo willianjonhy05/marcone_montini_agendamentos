@@ -3,13 +3,14 @@
 {% block cabecalho %}Histórico de ações do painel{% endblock %}
 {% block painel %}
 {% if pagina %}
-<div class="tabela-rolavel"><table class="tabela">
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Histórico de ações do painel"><table class="tabela">
 <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th></tr></thead>
 <tbody>
 {% for r in pagina %}<tr>
-  <td data-label="Quando">{{ r.criado_em|date:"d/m/Y H:i" }}</td>
+  <td data-label="Quando" style="font-variant-numeric:tabular-nums">{{ r.criado_em|date:"d/m/Y H:i" }}</td>
   <td data-label="Quem">{{ r.usuario.nome_completo|default:"—" }}</td>
-  <td data-label="Ação">{{ r.acao }}</td><td data-label="Detalhe">{{ r.descricao }}</td>
+  <td data-label="Ação"><strong>{{ r.acao }}</strong></td>
+  <td data-label="Detalhe">{{ r.descricao }}</td>
 </tr>{% endfor %}
 </tbody></table></div>
 {% include "profissional/_paginacao.html" %}

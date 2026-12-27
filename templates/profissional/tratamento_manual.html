@@ -2,21 +2,20 @@
 {% block titulo_painel %}Pagamentos pendentes{% endblock %}
 {% block cabecalho %}Pagamentos para resolver{% endblock %}
 {% block painel %}
-<p class="intro">Pagamentos que precisam da sua decisão: Pix pago fora do prazo,
-valor diferente ou sinal de agendamento cancelado. Resolva com o cliente
-(reembolso, crédito ou reagendamento) e registre o desfecho aqui.</p>
+<p class="intro">Pagamentos que precisam da sua decisão: Pix pago fora do prazo, valor divergente ou sinal de agendamento cancelado. Registre o desfecho aqui (reembolso, crédito ou reagendamento).</p>
 {% if pagina %}
-<div class="tabela-rolavel"><table class="tabela">
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Lista de pagamentos pendentes"><table class="tabela">
 <thead><tr><th>Cliente</th><th>Valor cobrado</th><th>Sinal líquido</th><th>Quando</th><th>Situação</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for p in pagina %}<tr>
   <td data-label="Cliente"><a href="{% url 'painel_cliente_detalhe' p.pedido.cliente.pk %}">{{ p.pedido.cliente.nome_completo }}</a></td>
-  <td data-label="Valor cobrado">R$ {{ p.valor }}</td><td data-label="Sinal líquido">R$ {{ p.valor_sinal_liquido }}</td>
-  <td data-label="Quando">{{ p.pago_em|date:"d/m/Y H:i"|default:"—" }}</td>
+  <td data-label="Valor cobrado" style="font-variant-numeric:tabular-nums">R$ {{ p.valor }}</td>
+  <td data-label="Sinal líquido" style="font-variant-numeric:tabular-nums">R$ {{ p.valor_sinal_liquido }}</td>
+  <td data-label="Quando" style="font-variant-numeric:tabular-nums">{{ p.pago_em|date:"d/m/Y H:i"|default:"—" }}</td>
   <td data-label="Situação">{{ p.resolucao_manual|default:"Aguardando decisão" }}</td>
   <td class="acoes-celula" data-label="Ações"><a class="botao botao-dourado" href="{% url 'painel_resolver_manual' p.pk %}">Resolver</a></td>
 </tr>{% endfor %}
 </tbody></table></div>
 {% include "profissional/_paginacao.html" %}
-{% else %}<p class="vazio">Nenhum pagamento aguardando decisão. 🎉</p>{% endif %}
+{% else %}<p class="vazio">Nenhum pagamento aguardando decisão.</p>{% endif %}
 {% endblock %}

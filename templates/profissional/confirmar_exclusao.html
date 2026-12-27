@@ -2,14 +2,14 @@
 {% block titulo_painel %}{{ titulo }}{% endblock %}
 {% block cabecalho %}{{ titulo }}{% endblock %}
 {% block painel %}
-<div class="cartao">
+<div class="painel form-painel-wrapper">
   <p>Você está prestes a {% if rotulo_botao %}{{ rotulo_botao|lower }}{% else %}apagar{% endif %}:</p>
-  <p><strong>{{ objeto }}</strong></p>
+  <p><strong style="font-size:1.06rem;color:var(--marfim)">{{ objeto }}</strong></p>
   {% if aviso %}<p class="mensagem mensagem-warning">{{ aviso }}</p>{% endif %}
   <form method="post" class="acoes">
     {% csrf_token %}
     <button class="botao botao-perigo" type="submit">{{ rotulo_botao|default:"Apagar" }}</button>
-    <a class="botao botao-claro" href="{{ voltar_url }}">Cancelar</a>
+    <a class="botao botao-suave" href="{{ voltar_url }}">Cancelar</a>
   </form>
 </div>
 {% endblock %}

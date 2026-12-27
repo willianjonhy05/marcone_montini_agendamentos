@@ -2,19 +2,25 @@
 {% block titulo_painel %}Agenda da semana{% endblock %}
 {% block cabecalho %}Semana de {{ segunda|date:"d/m" }} a {{ domingo|date:"d/m/Y" }}{% endblock %}
 {% block painel %}
-<div class="acoes">
-  <a class="botao botao-claro" href="?data={{ semana_anterior|date:'Y-m-d' }}">← Semana anterior</a>
-  <form method="get" class="form-inline">
-    <input type="date" name="data" value="{{ segunda|date:'Y-m-d' }}" aria-label="Escolher semana">
-    <button class="botao botao-claro" type="submit">Ir</button>
-  </form>
-  <a class="botao botao-claro" href="?data={{ semana_seguinte|date:'Y-m-d' }}">Próxima semana →</a>
+<div class="agenda-toolbar nao-imprimir">
+  <div class="agenda-nav-datas">
+    <a class="botao botao-suave" href="?data={{ semana_anterior|date:'Y-m-d' }}">← Anterior</a>
+    <form method="get" class="form-inline">
+      <input type="date" name="data" value="{{ segunda|date:'Y-m-d' }}" aria-label="Escolher semana">
+      <button class="botao botao-claro" type="submit">Ir</button>
+    </form>
+    <a class="botao botao-suave" href="?data={{ semana_seguinte|date:'Y-m-d' }}">Próxima →</a>
+  </div>
 </div>
 {% for dia in dias %}
-  <h2><a href="{% url 'painel_agenda_dia' %}?data={{ dia.data|date:'Y-m-d' }}">{{ dia.data|date:"l, d/m" }}</a>
-    <small>({{ dia.itens|length }} atendimento{{ dia.itens|length|pluralize }})</small></h2>
+  <div class="secao-categoria-titulo" style="margin-top:1.5rem">
+    <h2><a href="{% url 'painel_agenda_dia' %}?data={{ dia.data|date:'Y-m-d' }}">{{ dia.data|date:"l, d/m" }}</a></h2>
+    <span>{{ dia.itens|length }} atendimento{{ dia.itens|length|pluralize }}</span>
+  </div>
   {% if dia.itens %}
     <div class="lista-itens">{% for item in dia.itens %}{% include "profissional/_item_agenda.html" %}{% endfor %}</div>
-  {% else %}<p class="vazio">Livre.</p>{% endif %}
+  {% else %}
+    <p class="vazio">Agenda livre neste dia.</p>
+  {% endif %}
 {% endfor %}
 {% endblock %}

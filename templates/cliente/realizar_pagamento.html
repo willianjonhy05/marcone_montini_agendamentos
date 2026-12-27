@@ -3,41 +3,56 @@
 {% block titulo %}Pagar sinal via Pix{% endblock %}
 {% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
+<ol class="jornada-passos" aria-label="Etapas do agendamento">
+  <li class="feito"><span class="num">1</span> Serviço</li>
+  <li class="sep" aria-hidden="true">›</li>
+  <li class="feito"><span class="num">2</span> Data e horário</li>
+  <li class="sep" aria-hidden="true">›</li>
+  <li class="feito"><span class="num">3</span> Confirmação</li>
+  <li class="sep" aria-hidden="true">›</li>
+  <li class="ativo" aria-current="step"><span class="num">4</span> Pix</li>
+</ol>
+
 <div id="pagamento-pix" class="pagamento-pix" data-expira-em="{{ pedido.expira_em|date:'c' }}" data-status-url="{% url 'status_pagamento_pedido' pedido.codigo_unico %}" data-confirmacao-url="{% url 'confirmacao_pedido' pedido.codigo_unico %}">
-<div class="pix-cabecalho">
-  <h1>Pague o sinal via Pix</h1>
-  <p class="intro">Escaneie o QR Code ou use o Pix copia e cola. A confirmação é automática assim que o pagamento cair — não feche esta página.</p>
-  <p class="pix-cronometro"><span>Reserva válida por mais</span> <span class="contagem" id="contagem">--:--</span></p>
-</div>
-
-<div class="painel qr">
-  {% if pagamento.pix_qr_code_url %}
-    <img src="{{ pagamento.pix_qr_code_url }}" alt="QR Code Pix para pagar o sinal do agendamento">
-  {% endif %}
-  <div class="copia-cola">
-    <input id="copia-cola" type="text" readonly value="{{ pagamento.pix_copia_e_cola }}" aria-label="Pix copia e cola" autocomplete="off" spellcheck="false">
-    <button class="botao" type="button" id="copiar">Copiar</button>
+  <div class="pix-cabecalho">
+    <span class="eyebrow">Pagamento seguro</span>
+    <h1>Pague o sinal via Pix</h1>
+    <p class="intro">Escaneie o QR Code ou use o código copia e cola. A confirmação é automática assim que o pagamento cair — mantenha esta página aberta.</p>
+    <p class="pix-cronometro"><span>Reserva válida por mais</span> <span class="contagem" id="contagem">--:--</span></p>
   </div>
-  <p id="status-pix" role="status" aria-live="polite">Aguardando pagamento…</p>
-</div>
 
-<table class="valores" aria-label="Valores">
-  <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
-  <tr><td>Sinal de 50%</td><td>R$ {{ valores.valor_sinal }}</td></tr>
-  <tr><td>Taxa do Pix <span class="nota">(taxa fixa do gateway, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
-  <tr class="total"><td>Total deste Pix</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
-  <tr><td>Restante no dia (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
-</table>
+  <div class="painel qr">
+    {% if pagamento.pix_qr_code_url %}
+      <img src="{{ pagamento.pix_qr_code_url }}" alt="QR Code Pix para pagar o sinal do agendamento">
+    {% endif %}
+    <div class="copia-cola">
+      <input id="copia-cola" type="text" readonly value="{{ pagamento.pix_copia_e_cola }}" aria-label="Pix copia e cola" autocomplete="off" spellcheck="false">
+      <button class="botao" type="button" id="copiar">Copiar código</button>
+    </div>
+    <p id="status-pix" role="status" aria-live="polite">Aguardando pagamento…</p>
+  </div>
 
-<h2>Horário(s) reservado(s)</h2>
-<div class="lista-itens">
-  {% for item in itens %}
-    <article class="cartao">
-      <div class="item-linha"><strong>{{ item.servico.nome }}</strong>
-      <span class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }}</span></div>
-    </article>
-  {% endfor %}
-</div>
+  <div class="valores-card">
+    <table class="valores" aria-label="Valores">
+      <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
+      <tr><td>Sinal de 50%</td><td>R$ {{ valores.valor_sinal }}</td></tr>
+      <tr><td>Taxa do Pix <span class="nota">(taxa fixa do gateway, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
+      <tr class="total"><td>Total deste Pix</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
+      <tr><td>Restante no dia (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
+    </table>
+  </div>
+
+  <h2>Horário(s) reservado(s)</h2>
+  <div class="lista-itens">
+    {% for item in itens %}
+      <article class="cartao">
+        <div class="item-linha">
+          <strong>{{ item.servico.nome }}</strong>
+          <span class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }}</span>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}
 {% block scripts %}

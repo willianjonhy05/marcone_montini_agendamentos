@@ -2,7 +2,10 @@
 {% block titulo %}Meus agendamentos{% endblock %}
 {% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
-<h1>Meus agendamentos</h1>
+<div class="cabecalho-pagina">
+  <span class="eyebrow">Histórico</span>
+  <h1>Meus agendamentos</h1>
+</div>
 {% if itens %}
   <div class="lista-itens">
     {% for item in itens %}
@@ -12,8 +15,8 @@
           {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}
         </div>
         <p class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }} · R$ {{ item.preco_no_momento }}</p>
-        <div class="acoes">
-          <a class="botao botao-claro" href="{% url 'detalhar_agendamento' item.pk %}">Detalhes</a>
+        <div class="acoes" style="margin-top:.35rem">
+          <a class="botao botao-claro" href="{% url 'detalhar_agendamento' item.pk %}">Ver detalhes</a>
           {% if item.pedido.status == 'EXPIRADO' %}
             <form method="post" action="{% url 'reativar_pedido_expirado' item.pedido.pk %}">
               {% csrf_token %}<button class="botao" type="submit">Reativar reserva</button>
@@ -25,6 +28,6 @@
   </div>
 {% else %}
   <p class="vazio">Você ainda não tem agendamentos.</p>
-  <p class="acoes"><a class="botao botao-dourado" href="{% url 'listar_servicos' %}">Agendar agora</a></p>
+  <div class="acoes" style="justify-content:center"><a class="botao botao-dourado" href="{% url 'listar_servicos' %}">Agendar agora</a></div>
 {% endif %}
 {% endblock %}

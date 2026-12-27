@@ -2,33 +2,42 @@
 {% block titulo %}Confirmação do agendamento{% endblock %}
 {% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
-{% if pedido.status == 'PAGO_PARCIAL' or pedido.status == 'CONCLUIDO' %}
-  <h1>Agendamento confirmado</h1>
-  <p class="intro">Recebemos o sinal via Pix. Guarde esta página e chegue com alguns minutos de antecedência.</p>
-{% elif pedido.status == 'PAGAMENTO_TARDIO' %}
-  <h1>Pagamento recebido — conferência manual</h1>
-  <p class="intro">Seu Pix caiu depois do prazo da reserva, então vamos conferir manualmente para reagendar ou estornar. Fale pelo WhatsApp para agilizar.</p>
-{% else %}
-  <h1>Agendamento em andamento</h1>
-  <p class="intro">Status atual: {{ pedido.get_status_display }}.</p>
-{% endif %}
+<div class="cabecalho-pagina">
+  {% if pedido.status == 'PAGO_PARCIAL' or pedido.status == 'CONCLUIDO' %}
+    <span class="eyebrow" style="color:var(--ok)">Reserva garantida</span>
+    <h1>Agendamento confirmado</h1>
+    <p class="intro">Recebemos o sinal via Pix. Guarde este resumo e chegue com alguns minutos de antecedência.</p>
+  {% elif pedido.status == 'PAGAMENTO_TARDIO' %}
+    <span class="eyebrow">Conferência necessária</span>
+    <h1>Pagamento recebido — conferência manual</h1>
+    <p class="intro">Seu Pix caiu após o prazo da reserva, então vamos conferir manualmente para reagendar ou estornar. Fale pelo WhatsApp para agilizar.</p>
+  {% else %}
+    <span class="eyebrow">Status</span>
+    <h1>Agendamento em andamento</h1>
+    <p class="intro">Status atual: {{ pedido.get_status_display }}.</p>
+  {% endif %}
+</div>
 
 <div class="lista-itens">
   {% for item in itens %}
     <article class="cartao">
-      <div class="item-linha"><strong>{{ item.servico.nome }}</strong>
-      {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}</div>
+      <div class="item-linha">
+        <strong>{{ item.servico.nome }}</strong>
+        {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}
+      </div>
       <p class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }} · {{ item.servico.duracao_minutos }} min</p>
     </article>
   {% endfor %}
 </div>
 
-<table class="valores" aria-label="Valores">
-  <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
-  <tr><td>Sinal pago no Pix (com taxa de R$ {{ valores.valor_taxa }})</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
-  <tr class="total"><td>Restante no dia (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
-</table>
-{% if config.endereco %}<p>Local: {{ config.endereco }}{% if config.google_maps_url %} · <a href="{{ config.google_maps_url }}" rel="noopener">ver no mapa</a>{% endif %}</p>{% endif %}
+<div class="valores-card">
+  <table class="valores" aria-label="Valores">
+    <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
+    <tr><td>Sinal pago no Pix (com taxa de R$ {{ valores.valor_taxa }})</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
+    <tr class="total"><td>Restante no dia (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
+  </table>
+</div>
+{% if config.endereco %}<p class="quando">Local: {{ config.endereco }}{% if config.google_maps_url %} · <a href="{{ config.google_maps_url }}" rel="noopener">ver no mapa</a>{% endif %}</p>{% endif %}
 <div class="acoes">
   <a class="botao" href="{% url 'historico_agendamentos' %}">Meus agendamentos</a>
   {% if config.link_whatsapp %}<a class="botao botao-claro" href="{{ config.link_whatsapp }}" rel="noopener">Falar no WhatsApp</a>{% endif %}
