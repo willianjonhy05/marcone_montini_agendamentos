@@ -181,7 +181,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 
 AUTH_USER_MODEL = 'core.Usuario'
 
-LOGIN_URL = 'login'
+LOGIN_URL = '/autenticacao/login/'
 LOGIN_REDIRECT_URL = 'listar_servicos'
 LOGOUT_REDIRECT_URL = 'login'
 
