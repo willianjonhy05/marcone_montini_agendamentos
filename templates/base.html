@@ -12,8 +12,8 @@
 <body>
   <header class="topo">
     <a class="marca" href="{% url 'home' %}">
-      <span class="monograma" aria-hidden="true">MM</span>
-      <span class="marca-texto">Marcone Montini<small>Massoterapia · Teresina</small></span>
+      <img src="{% static 'img/logo-monograma-transparente.png' %}" alt="" width="48" height="48">
+      <span class="marca-texto">Marcone Montini</span>
     </a>
     <nav class="nav" aria-label="Principal">
       <a href="{% url 'listar_servicos' %}">Serviços</a>
