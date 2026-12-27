@@ -6,16 +6,27 @@
   <meta name="robots" content="{% block robots %}noindex, nofollow{% endblock %}">
   {% block canonical %}{% endblock %}
   <title>{% block titulo %}Agendamento{% endblock %} · Marcone Montini</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23262425'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23C6A15B' text-anchor='middle'%3EMM%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#262425">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32x32.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/agendamento.css' %}">
 </head>
 <body>
+  <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
   <header class="topo">
     <a class="marca" href="{% url 'home' %}">
+
       <img src="{% static 'img/logo-monograma-transparente.png' %}" alt="" width="48" height="48">
       <span class="marca-texto">Marcone Montini</span>
+
     </a>
-    <nav class="nav" aria-label="Principal">
+    <button class="nav-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu" hidden>
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="menu-principal" aria-label="Principal">
       <a href="{% url 'listar_servicos' %}">Serviços</a>
       {% if user.is_authenticated %}
         {% if user.is_superuser %}<a href="{% url 'painel_dashboard' %}">Painel</a>{% endif %}
@@ -31,9 +42,9 @@
     </nav>
   </header>
 
-  <main class="conteudo">
+  <main class="conteudo {% block classe_conteudo %}{% endblock %}" id="conteudo">
     {% if messages %}
-      <div class="mensagens" role="status">
+      <div class="mensagens" role="status" aria-live="polite">
         {% for message in messages %}
           <p class="mensagem mensagem-{{ message.tags }}">{{ message }}</p>
         {% endfor %}
@@ -43,10 +54,17 @@
   </main>
 
   <footer class="rodape">
+    <svg class="onda" viewBox="0 0 560 56" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#c6a15b" stroke-width="1.4">
+      <path fill="none" d="M0 34 C 90 10, 180 52, 280 30 S 470 8, 560 32"/>
+      <path fill="none" d="M0 42 C 90 20, 180 58, 280 38 S 470 18, 560 40"/>
+      <path fill="none" d="M0 26 C 90 4, 180 44, 280 22 S 470 0, 560 24"/>
+    </svg>
+    <p class="assinatura">Desacelere. Seu corpo merece.</p>
     <p>Marcone Montini · Av. Dom Severino, 3116-A, Horto, Teresina/PI</p>
     <p><a href="{% url 'politica_privacidade' %}">Política de Privacidade</a> · <a href="{% url 'termos_uso' %}">Termos de Uso</a></p>
     <p>Desenvolvido por <a href="https://primeiraclasse.dev.br" rel="noopener">Primeira Classe Desenvolvimento de Sistemas</a></p>
   </footer>
+  <script src="{% static 'js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -6,14 +6,14 @@
 {% include "profissional/_busca.html" with placeholder="Buscar serviço ou categoria…" %}
 {% if pagina %}
 <div class="tabela-rolavel"><table class="tabela">
-<thead><tr><th>Serviço</th><th>Categoria</th><th>Preço</th><th>Duração</th><th>No site?</th><th>Ativo?</th><th>Ações</th></tr></thead>
+<thead><tr><th>Serviço</th><th>Categoria</th><th>Preço</th><th>Duração</th><th>No site?</th><th>Ativo?</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for s in pagina %}<tr>
-  <td>{{ s.nome }}</td><td>{{ s.categoria.nome }}</td>
-  <td>R$ {{ s.preco }}</td><td>{{ s.duracao_minutos }} min</td>
-  <td>{% if s.exibir_publicamente %}Sim{% else %}Só WhatsApp{% endif %}</td>
-  <td>{% if s.ativo %}Sim{% else %}Não{% endif %}</td>
-  <td class="acoes-celula">
+  <td data-label="Serviço">{{ s.nome }}</td><td data-label="Categoria">{{ s.categoria.nome }}</td>
+  <td data-label="Preço">R$ {{ s.preco }}</td><td data-label="Duração">{{ s.duracao_minutos }} min</td>
+  <td data-label="No site?">{% if s.exibir_publicamente %}Sim{% else %}Só WhatsApp{% endif %}</td>
+  <td data-label="Ativo?">{% if s.ativo %}Sim{% else %}Não{% endif %}</td>
+  <td class="acoes-celula" data-label="Ações">
     <a class="botao botao-claro" href="{% url 'painel_servico_editar' s.pk %}">Editar</a>
     <a class="botao botao-perigo" href="{% url 'painel_servico_excluir' s.pk %}">Apagar</a>
   </td></tr>{% endfor %}

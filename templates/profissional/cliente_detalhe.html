@@ -2,7 +2,7 @@
 {% block titulo_painel %}{{ cliente.nome_completo }}{% endblock %}
 {% block cabecalho %}{{ cliente.nome_completo }}{% endblock %}
 {% block painel %}
-<div class="cartao">
+<div class="cartao dados-lista">
   <p><strong>Telefone/WhatsApp:</strong> {{ cliente.telefone }}
      {% if whatsapp_link %}· <a href="{{ whatsapp_link }}" target="_blank" rel="noopener">Abrir WhatsApp</a>{% endif %}</p>
   <p><strong>E-mail:</strong> {{ cliente.email }}</p>
@@ -21,7 +21,7 @@
 {% for item in itens %}
   <article class="cartao"><div class="item-linha">
     <strong>{{ item.data_hora_inicio|date:"d/m/Y H:i" }} · {{ item.servico.nome }}</strong>
-    <span class="selo {% if item.status == 'CONFIRMADO' %}selo-confirmado{% endif %}">{{ item.get_status_display }}</span></div>
+    {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}</div>
     <p class="quando">R$ {{ item.preco_no_momento }} · Sinal: {% if item.sinal_pago %}pago{% else %}pendente{% endif %}</p>
   </article>
 {% endfor %}

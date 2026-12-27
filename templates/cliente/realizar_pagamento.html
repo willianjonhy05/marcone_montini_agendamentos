@@ -1,19 +1,24 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}Pagar sinal via Pix{% endblock %}
+{% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
-<h1>Pague o sinal via Pix</h1>
-<p class="intro">Escaneie o QR Code ou use o Pix copia e cola. A confirmação é automática assim que o pagamento cair — não feche esta página.</p>
-<p>Reserva válida por mais <span class="contagem" id="contagem">--:--</span></p>
+<div id="pagamento-pix" class="pagamento-pix" data-expira-em="{{ pedido.expira_em|date:'c' }}" data-status-url="{% url 'status_pagamento_pedido' pedido.codigo_unico %}" data-confirmacao-url="{% url 'confirmacao_pedido' pedido.codigo_unico %}">
+<div class="pix-cabecalho">
+  <h1>Pague o sinal via Pix</h1>
+  <p class="intro">Escaneie o QR Code ou use o Pix copia e cola. A confirmação é automática assim que o pagamento cair — não feche esta página.</p>
+  <p class="pix-cronometro"><span>Reserva válida por mais</span> <span class="contagem" id="contagem">--:--</span></p>
+</div>
 
 <div class="painel qr">
   {% if pagamento.pix_qr_code_url %}
     <img src="{{ pagamento.pix_qr_code_url }}" alt="QR Code Pix para pagar o sinal do agendamento">
   {% endif %}
   <div class="copia-cola">
-    <input id="copia-cola" type="text" readonly value="{{ pagamento.pix_copia_e_cola }}" aria-label="Pix copia e cola">
+    <input id="copia-cola" type="text" readonly value="{{ pagamento.pix_copia_e_cola }}" aria-label="Pix copia e cola" autocomplete="off" spellcheck="false">
     <button class="botao" type="button" id="copiar">Copiar</button>
   </div>
-  <p id="status-pix" role="status">Aguardando pagamento…</p>
+  <p id="status-pix" role="status" aria-live="polite">Aguardando pagamento…</p>
 </div>
 
 <table class="valores" aria-label="Valores">
@@ -33,45 +38,8 @@
     </article>
   {% endfor %}
 </div>
+</div>
 {% endblock %}
 {% block scripts %}
-<script>
-(function(){
-  var expiraEm = new Date("{{ pedido.expira_em|date:'c' }}").getTime();
-  var contagem = document.getElementById('contagem');
-  var status = document.getElementById('status-pix');
-  function tick(){
-    var resta = Math.max(0, expiraEm - Date.now());
-    var min = Math.floor(resta/60000), seg = Math.floor((resta%60000)/1000);
-    contagem.textContent = min + ':' + String(seg).padStart(2,'0');
-    if(resta <= 0){ status.textContent = 'O prazo desta reserva acabou. Volte e escolha o horário novamente.'; }
-  }
-  tick(); setInterval(tick, 1000);
-
-  var copiar = document.getElementById('copiar');
-  copiar.addEventListener('click', function(){
-    var campo = document.getElementById('copia-cola');
-    campo.select();
-    if(navigator.clipboard){ navigator.clipboard.writeText(campo.value); }
-    else { document.execCommand('copy'); }
-    copiar.textContent = 'Copiado';
-  });
-
-  function consultar(){
-    fetch("{% url 'status_pagamento_pedido' pedido.codigo_unico %}")
-      .then(function(r){ return r.json(); })
-      .then(function(dados){
-        if(dados.status === 'PAGO_PARCIAL' || dados.status === 'CONCLUIDO' || dados.status === 'PAGAMENTO_TARDIO'){
-          window.location.href = "{% url 'confirmacao_pedido' pedido.codigo_unico %}";
-        } else if(dados.expirado){
-          status.textContent = 'O prazo desta reserva acabou. Se você já pagou, aguarde a confirmação ou fale pelo WhatsApp.';
-        } else {
-          setTimeout(consultar, 4000);
-        }
-      })
-      .catch(function(){ setTimeout(consultar, 6000); });
-  }
-  setTimeout(consultar, 4000);
-})();
-</script>
+<script src="{% static 'js/pagamento.js' %}" defer></script>
 {% endblock %}

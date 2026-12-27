@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block titulo %}Meus agendamentos{% endblock %}
+{% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
 <h1>Meus agendamentos</h1>
 {% if itens %}
@@ -8,7 +9,7 @@
       <article class="cartao">
         <div class="item-linha">
           <strong>{{ item.servico.nome }}</strong>
-          <span class="selo {% if item.status == 'CONFIRMADO' %}selo-confirmado{% elif item.status == 'AGUARDANDO_PAGAMENTO' %}selo-aguardando{% endif %}">{{ item.get_status_display }}</span>
+          {% include "includes/_selo_status.html" with status=item.status texto=item.get_status_display %}
         </div>
         <p class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }} · R$ {{ item.preco_no_momento }}</p>
         <div class="acoes">

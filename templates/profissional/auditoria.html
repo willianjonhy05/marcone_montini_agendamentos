@@ -7,9 +7,9 @@
 <thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Detalhe</th></tr></thead>
 <tbody>
 {% for r in pagina %}<tr>
-  <td>{{ r.criado_em|date:"d/m/Y H:i" }}</td>
-  <td>{{ r.usuario.nome_completo|default:"—" }}</td>
-  <td>{{ r.acao }}</td><td>{{ r.descricao }}</td>
+  <td data-label="Quando">{{ r.criado_em|date:"d/m/Y H:i" }}</td>
+  <td data-label="Quem">{{ r.usuario.nome_completo|default:"—" }}</td>
+  <td data-label="Ação">{{ r.acao }}</td><td data-label="Detalhe">{{ r.descricao }}</td>
 </tr>{% endfor %}
 </tbody></table></div>
 {% include "profissional/_paginacao.html" %}

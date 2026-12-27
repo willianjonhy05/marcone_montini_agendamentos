@@ -30,7 +30,7 @@ from .models import (
     Usuario,
 )
 from .services.agenda import expirar_pedidos_vencidos, verificar_horario_disponivel
-from .services.asaas import criar_cobranca_pix_asaas
+from .services.asaas import AsaasError, criar_cobranca_pix_asaas
 from .services.pix import calcular_valores_pix
 
 TOKEN_TESTE = "token-webhook-teste-com-mais-de-32-caracteres"
@@ -242,6 +242,40 @@ class TaxaPixTest(BaseAgendamentoTest):
         self.assertFalse(any(c.endswith("/customers") for c in caminhos))
         corpo = requisitar.call_args_list[1].kwargs["json"]
         self.assertEqual(corpo["customer"], "cus_existente")
+
+    @patch("core.services.asaas.requests.request")
+    def test_erro_asaas_mostra_detalhe_sanitizado(self, requisitar):
+        pedido, _, _ = self.criar_pedido()
+        pedido.pagamentos.all().delete()
+        self.cliente.asaas_customer_id = "cus_existente"
+        self.cliente.save(update_fields=["asaas_customer_id"])
+
+        def resposta(status, dados):
+            mock = Mock(status_code=status, content=b"{}")
+            mock.json.return_value = dados
+            return mock
+
+        requisitar.side_effect = [
+            resposta(200, {"data": []}),
+            resposta(200, {"id": "pay_789", "status": "PENDING", "value": 61.99}),
+            resposta(400, {"errors": [{
+                "code": "invalid_action",
+                "description": "Conta sem chave Pix para o CPF 529.982.247-25",
+            }]}),
+            # DELETE da cobrança sem QR Code (best effort)
+            resposta(200, {"deleted": True, "id": "pay_789"}),
+        ]
+        with self.assertRaises(AsaasError) as ctx:
+            criar_cobranca_pix_asaas(pedido)
+        mensagem = str(ctx.exception)
+        self.assertIn("400", mensagem)
+        self.assertIn("invalid_action", mensagem)
+        self.assertIn("chave Pix", mensagem)
+        self.assertNotIn("529", mensagem)
+        # Cobrança apagada: retry cria nova em vez de reaproveitar.
+        metodos = [c.args[0] for c in requisitar.call_args_list]
+        self.assertEqual(metodos[-1], "DELETE")
+        self.assertFalse(pedido.pagamentos.exists())
 
 class WebhookTest(BaseAgendamentoTest):
     def test_sem_token_recusa_e_nao_confirma(self):

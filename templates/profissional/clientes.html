@@ -5,12 +5,12 @@
 {% include "profissional/_busca.html" with placeholder="Buscar por nome, telefone ou e-mail…" %}
 {% if pagina %}
 <div class="tabela-rolavel"><table class="tabela">
-<thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Desde</th><th>Ações</th></tr></thead>
+<thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Desde</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for c in pagina %}<tr>
-  <td>{{ c.nome_completo }}</td><td>{{ c.telefone }}</td><td>{{ c.email }}</td>
-  <td>{{ c.criado_em|date:"d/m/Y" }}</td>
-  <td class="acoes-celula">
+  <td data-label="Nome">{{ c.nome_completo }}</td><td data-label="Telefone">{{ c.telefone }}</td><td data-label="E-mail">{{ c.email }}</td>
+  <td data-label="Desde">{{ c.criado_em|date:"d/m/Y" }}</td>
+  <td class="acoes-celula" data-label="Ações">
     <a class="botao botao-claro" href="{% url 'painel_cliente_detalhe' c.pk %}">Ver perfil</a>
     <a class="botao botao-claro" href="{% url 'painel_cliente_anamnese' c.pk %}">Ficha de saúde</a>
   </td></tr>{% endfor %}

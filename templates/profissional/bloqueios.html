@@ -6,13 +6,13 @@
 {% include "profissional/_busca.html" with placeholder="Buscar pelo motivo…" %}
 {% if pagina %}
 <div class="tabela-rolavel"><table class="tabela">
-<thead><tr><th>Período</th><th>Horário</th><th>Motivo</th><th>Ações</th></tr></thead>
+<thead><tr><th>Período</th><th>Horário</th><th>Motivo</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for b in pagina %}<tr>
-  <td>{{ b.data_inicio|date:"d/m/Y" }}{% if b.data_fim != b.data_inicio %} a {{ b.data_fim|date:"d/m/Y" }}{% endif %}</td>
-  <td>{% if b.hora_inicio %}{{ b.hora_inicio|time:"H:i" }} às {{ b.hora_fim|time:"H:i" }}{% else %}Dia inteiro{% endif %}</td>
-  <td>{{ b.motivo|default:"—" }}</td>
-  <td class="acoes-celula">
+  <td data-label="Período">{{ b.data_inicio|date:"d/m/Y" }}{% if b.data_fim != b.data_inicio %} a {{ b.data_fim|date:"d/m/Y" }}{% endif %}</td>
+  <td data-label="Horário">{% if b.hora_inicio %}{{ b.hora_inicio|time:"H:i" }} às {{ b.hora_fim|time:"H:i" }}{% else %}Dia inteiro{% endif %}</td>
+  <td data-label="Motivo">{{ b.motivo|default:"—" }}</td>
+  <td class="acoes-celula" data-label="Ações">
     <a class="botao botao-claro" href="{% url 'painel_bloqueio_editar' b.pk %}">Editar</a>
     <a class="botao botao-perigo" href="{% url 'painel_bloqueio_excluir' b.pk %}">Apagar</a>
   </td></tr>{% endfor %}
