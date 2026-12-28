@@ -1,15 +1,92 @@
 {% extends "base.html" %}
+{% load static %}
 {% block titulo %}Criar conta{% endblock %}
 {% block classe_conteudo %}conteudo-estreito{% endblock %}
 {% block conteudo %}
-<h1>Criar conta</h1>
-<p class="intro">Cadastro rápido para agendar e pagar o sinal via Pix. Pedimos só o necessário: nome, e-mail, WhatsApp e CPF (exigido para emitir a cobrança Pix).</p>
+<div class="cabecalho-pagina">
+  <span class="eyebrow">Cadastro rápido</span>
+  <h1>Criar conta</h1>
+  <p class="intro">Pedimos só o essencial para agendar e emitir o sinal via Pix: nome, e-mail, WhatsApp e CPF.</p>
+</div>
 <div class="painel">
-  <form method="post">
+  <form method="post" novalidate>
     {% csrf_token %}
-    {{ form.as_p }}
-    <button class="botao botao-dourado" type="submit">Criar conta e continuar</button>
+    {% if form.errors %}
+      <div class="erros-resumo" role="alert">
+        <strong>Verifique os campos destacados abaixo:</strong>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="form-secao">
+      <h2 class="form-secao-titulo">Seus dados</h2>
+      <div class="campo {% if form.nome_completo.errors %}campo-erro{% endif %}">
+        <label for="{{ form.nome_completo.id_for_label }}">{{ form.nome_completo.label }} <span class="label-obrig" aria-hidden="true">*</span></label>
+        {{ form.nome_completo }}
+        {{ form.nome_completo.errors }}
+      </div>
+      <div class="campo {% if form.email.errors %}campo-erro{% endif %}">
+        <label for="{{ form.email.id_for_label }}">{{ form.email.label }} <span class="label-obrig" aria-hidden="true">*</span></label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <div class="campo-grid-2">
+        <div class="campo {% if form.telefone.errors %}campo-erro{% endif %}">
+          <label for="{{ form.telefone.id_for_label }}">{{ form.telefone.label }} <span class="label-obrig" aria-hidden="true">*</span></label>
+          {{ form.telefone }}
+          {{ form.telefone.errors }}
+        </div>
+        <div class="campo {% if form.cpf.errors %}campo-erro{% endif %}">
+          <label for="{{ form.cpf.id_for_label }}">{{ form.cpf.label }} <span class="label-obrig" aria-hidden="true">*</span></label>
+          {{ form.cpf }}
+          {% if form.cpf.help_text %}<span class="helptext">{{ form.cpf.help_text }}</span>{% endif %}
+          {{ form.cpf.errors }}
+        </div>
+      </div>
+      <div class="campo {% if form.data_nascimento.errors %}campo-erro{% endif %}" style="margin-top:1rem">
+        <label for="{{ form.data_nascimento.id_for_label }}">{{ form.data_nascimento.label }}</label>
+        {{ form.data_nascimento }}
+        {{ form.data_nascimento.errors }}
+      </div>
+    </div>
+
+    <div class="form-secao">
+      <h2 class="form-secao-titulo">Crie sua senha</h2>
+      <div class="campo-grid-2">
+        <div class="campo {% if form.password1.errors %}campo-erro{% endif %}">
+          <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }} <span class="label-obrig" aria-hidden="true">*</span></label>
+          {{ form.password1 }}
+          {{ form.password1.errors }}
+        </div>
+        <div class="campo {% if form.password2.errors %}campo-erro{% endif %}">
+          <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }} <span class="label-obrig" aria-hidden="true">*</span></label>
+          {{ form.password2 }}
+          {{ form.password2.errors }}
+        </div>
+      </div>
+      {% if form.password1.help_text %}<span class="helptext">{{ form.password1.help_text }}</span>{% endif %}
+    </div>
+
+    <div class="form-secao">
+      <h2 class="form-secao-titulo">Privacidade e termos</h2>
+      <div class="campo-check {% if form.consentimento_dados.errors %}campo-erro{% endif %}">
+        {{ form.consentimento_dados }}
+        <label for="{{ form.consentimento_dados.id_for_label }}">{{ form.consentimento_dados.label }}</label>
+      </div>
+      {{ form.consentimento_dados.errors }}
+
+      <div class="campo-check {% if form.aceite_termos.errors %}campo-erro{% endif %}">
+        {{ form.aceite_termos }}
+        <label for="{{ form.aceite_termos.id_for_label }}">{{ form.aceite_termos.label }}</label>
+      </div>
+      {{ form.aceite_termos.errors }}
+    </div>
+
+    <button class="botao botao-dourado botao-bloco" type="submit" style="margin-top:1.25rem">Criar conta e continuar</button>
   </form>
 </div>
 <p class="conta-alternativa">Já tem conta? <a href="{% url 'login' %}">Entrar</a></p>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/mascaras.js' %}" defer></script>
 {% endblock %}

@@ -1,15 +1,19 @@
 {% extends "profissional/base_painel.html" %}
 {% block titulo_painel %}Folgas e feriados{% endblock %}
 {% block cabecalho %}Folgas, feriados e imprevistos{% endblock %}
+{% block cabecalho_acao %}
+<div class="painel-cabecalho-acao">
+  <a class="botao botao-dourado" href="{% url 'painel_bloqueio_novo' %}">+ Nova folga / feriado</a>
+</div>
+{% endblock %}
 {% block painel %}
-<div class="acoes"><a class="botao botao-dourado" href="{% url 'painel_bloqueio_novo' %}">+ Nova folga / feriado</a></div>
 {% include "profissional/_busca.html" with placeholder="Buscar pelo motivo…" %}
 {% if pagina %}
-<div class="tabela-rolavel"><table class="tabela">
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Lista de folgas e feriados"><table class="tabela">
 <thead><tr><th>Período</th><th>Horário</th><th>Motivo</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for b in pagina %}<tr>
-  <td data-label="Período">{{ b.data_inicio|date:"d/m/Y" }}{% if b.data_fim != b.data_inicio %} a {{ b.data_fim|date:"d/m/Y" }}{% endif %}</td>
+  <td data-label="Período" style="font-variant-numeric:tabular-nums"><strong>{{ b.data_inicio|date:"d/m/Y" }}{% if b.data_fim != b.data_inicio %} a {{ b.data_fim|date:"d/m/Y" }}{% endif %}</strong></td>
   <td data-label="Horário">{% if b.hora_inicio %}{{ b.hora_inicio|time:"H:i" }} às {{ b.hora_fim|time:"H:i" }}{% else %}Dia inteiro{% endif %}</td>
   <td data-label="Motivo">{{ b.motivo|default:"—" }}</td>
   <td class="acoes-celula" data-label="Ações">

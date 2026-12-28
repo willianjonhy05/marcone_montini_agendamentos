@@ -2,7 +2,21 @@
 {% block titulo %}Confirmar agendamento{% endblock %}
 {% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
-<h1>Confirmar agendamento</h1>
+<ol class="jornada-passos" aria-label="Etapas do agendamento">
+  <li class="feito"><span class="num">1</span> Serviço</li>
+  <li class="sep" aria-hidden="true">›</li>
+  <li class="feito"><span class="num">2</span> Data e horário</li>
+  <li class="sep" aria-hidden="true">›</li>
+  <li class="ativo" aria-current="step"><span class="num">3</span> Confirmação</li>
+  <li class="sep" aria-hidden="true">›</li>
+  <li><span class="num">4</span> Pix</li>
+</ol>
+
+<div class="cabecalho-pagina">
+  <span class="eyebrow">Revisão</span>
+  <h1>Confirmar agendamento</h1>
+</div>
+
 {% if pedido and itens %}
   <div class="lista-itens">
     {% for item in itens %}
@@ -12,36 +26,39 @@
           <span class="quando">{{ item.data_hora_inicio|date:"d/m/Y" }} às {{ item.data_hora_inicio|date:"H:i" }}</span>
         </div>
         <p>{{ item.servico.duracao_minutos }} min · R$ {{ item.preco_no_momento }}</p>
-        {% if item.observacao_cliente %}<p>Obs.: {{ item.observacao_cliente }}</p>{% endif %}
-        <form method="post" action="{% url 'remover_item_pedido' item.pk %}">
-          {% csrf_token %}
-          <button class="botao botao-claro" type="submit">Remover</button>
-        </form>
+        {% if item.observacao_cliente %}<p class="obs">Obs.: {{ item.observacao_cliente }}</p>{% endif %}
+        <div class="acoes" style="margin-top:.35rem">
+          <form method="post" action="{% url 'remover_item_pedido' item.pk %}">
+            {% csrf_token %}
+            <button class="botao botao-suave" type="submit" style="min-height:42px;padding:.4rem 1rem;font-size:.86rem">Remover</button>
+          </form>
+        </div>
       </article>
     {% endfor %}
   </div>
 
-  <table class="valores" aria-label="Valores">
-    <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
-    <tr><td>Sinal de 50% (reserva do horário)</td><td>R$ {{ valores.valor_sinal }}</td></tr>
-    <tr><td>Taxa do Pix <span class="nota">(taxa fixa do gateway, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
-    <tr class="total"><td>Total a pagar agora no Pix</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
-    <tr><td>Restante no dia do atendimento (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
-  </table>
-  <p class="intro">O horário fica reservado por {{ config.tempo_expiracao_pix_minutos }} minutos aguardando o Pix. Se o pagamento não cair nesse prazo, a reserva é liberada.</p>
+  <div class="valores-card">
+    <table class="valores" aria-label="Valores">
+      <tr><td>Valor do(s) serviço(s)</td><td>R$ {{ valores.valor_total }}</td></tr>
+      <tr><td>Sinal de 50% (reserva do horário)</td><td>R$ {{ valores.valor_sinal }}</td></tr>
+      <tr><td>Taxa do Pix <span class="nota">(taxa fixa do gateway, acrescida ao valor)</span></td><td>R$ {{ valores.valor_taxa }}</td></tr>
+      <tr class="total"><td>Total a pagar agora no Pix</td><td>R$ {{ valores.valor_cobranca }}</td></tr>
+      <tr><td>Restante no dia do atendimento (presencial)</td><td>R$ {{ valores.valor_restante }}</td></tr>
+    </table>
+  </div>
+
+  <p class="intro">O horário fica reservado por <strong>{{ config.tempo_expiracao_pix_minutos }} minutos</strong> aguardando o Pix. Se o pagamento não cair nesse prazo, a reserva é liberada automaticamente.</p>
 
   {% if not anamnese_preenchida %}
-    <p class="mensagem">Antes do atendimento, preencha a <a href="{% url 'editar_anamnese' %}">ficha rápida de saúde</a> — leva um minuto e ajuda na segurança da sessão.</p>
+    <p class="mensagem mensagem-info">Antes do atendimento, preencha a <a href="{% url 'editar_anamnese' %}">ficha rápida de saúde</a> — leva cerca de um minuto e aumenta a segurança da sua sessão.</p>
   {% endif %}
 
   <form method="post" action="{% url 'realizar_pagamento' %}">
     {% csrf_token %}
-    <p>
-      <label for="aceitou_termos">
-        <input type="checkbox" id="aceitou_termos" name="aceitou_termos" required>
-        <span>Li e aceito os <a href="{% url 'termos_uso' %}" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="{% url 'politica_privacidade' %}" target="_blank" rel="noopener">Política de Privacidade</a>: o sinal garante o horário; reagendamento pelo sistema até {{ config.antecedencia_minima_reagendamento_horas }}h antes, sujeito à aprovação.</span>
-      </label>
-    </p>
+    <label for="aceitou_termos">
+      <input type="checkbox" id="aceitou_termos" name="aceitou_termos" required>
+      <span>Li e aceito os <a href="{% url 'termos_uso' %}" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="{% url 'politica_privacidade' %}" target="_blank" rel="noopener">Política de Privacidade</a>: o sinal garante o horário; reagendamento pelo sistema até {{ config.antecedencia_minima_reagendamento_horas }}h antes, sujeito à aprovação.</span>
+    </label>
     <div class="acoes">
       <button class="botao botao-dourado" type="submit">Gerar Pix de R$ {{ valores.valor_cobranca }}</button>
       <a class="botao botao-claro" href="{% url 'listar_servicos' %}">Adicionar outro serviço</a>
@@ -53,6 +70,6 @@
   </form>
 {% else %}
   <p class="vazio">Você ainda não selecionou nenhum serviço.</p>
-  <p class="acoes"><a class="botao botao-dourado" href="{% url 'listar_servicos' %}">Ver serviços</a></p>
+  <div class="acoes" style="justify-content:center"><a class="botao botao-dourado" href="{% url 'listar_servicos' %}">Ver serviços disponíveis</a></div>
 {% endif %}
 {% endblock %}

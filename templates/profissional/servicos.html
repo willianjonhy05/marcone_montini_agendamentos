@@ -1,18 +1,24 @@
 {% extends "profissional/base_painel.html" %}
 {% block titulo_painel %}Serviços{% endblock %}
 {% block cabecalho %}Serviços{% endblock %}
+{% block cabecalho_acao %}
+<div class="painel-cabecalho-acao">
+  <a class="botao botao-dourado" href="{% url 'painel_servico_novo' %}">+ Novo serviço</a>
+</div>
+{% endblock %}
 {% block painel %}
-<div class="acoes"><a class="botao botao-dourado" href="{% url 'painel_servico_novo' %}">+ Novo serviço</a></div>
 {% include "profissional/_busca.html" with placeholder="Buscar serviço ou categoria…" %}
 {% if pagina %}
-<div class="tabela-rolavel"><table class="tabela">
-<thead><tr><th>Serviço</th><th>Categoria</th><th>Preço</th><th>Duração</th><th>No site?</th><th>Ativo?</th><th class="acoes-coluna">Ações</th></tr></thead>
+<div class="tabela-rolavel" tabindex="0" role="region" aria-label="Lista de serviços"><table class="tabela">
+<thead><tr><th>Serviço</th><th>Categoria</th><th>Preço</th><th>Duração</th><th>No site</th><th>Status</th><th class="acoes-coluna">Ações</th></tr></thead>
 <tbody>
 {% for s in pagina %}<tr>
-  <td data-label="Serviço">{{ s.nome }}</td><td data-label="Categoria">{{ s.categoria.nome }}</td>
-  <td data-label="Preço">R$ {{ s.preco }}</td><td data-label="Duração">{{ s.duracao_minutos }} min</td>
-  <td data-label="No site?">{% if s.exibir_publicamente %}Sim{% else %}Só WhatsApp{% endif %}</td>
-  <td data-label="Ativo?">{% if s.ativo %}Sim{% else %}Não{% endif %}</td>
+  <td data-label="Serviço"><strong>{{ s.nome }}</strong></td>
+  <td data-label="Categoria">{{ s.categoria.nome }}</td>
+  <td data-label="Preço" style="font-variant-numeric:tabular-nums">R$ {{ s.preco }}</td>
+  <td data-label="Duração">{{ s.duracao_minutos }} min</td>
+  <td data-label="No site">{% if s.exibir_publicamente %}<span class="selo selo-sim">Online</span>{% else %}<span class="selo selo-aguardando">Só WhatsApp</span>{% endif %}</td>
+  <td data-label="Status">{% if s.ativo %}<span class="selo selo-sim">Ativo</span>{% else %}<span class="selo selo-nao">Inativo</span>{% endif %}</td>
   <td class="acoes-celula" data-label="Ações">
     <a class="botao botao-claro" href="{% url 'painel_servico_editar' s.pk %}">Editar</a>
     <a class="botao botao-perigo" href="{% url 'painel_servico_excluir' s.pk %}">Apagar</a>

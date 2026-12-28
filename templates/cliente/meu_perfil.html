@@ -2,18 +2,21 @@
 {% block titulo %}Meu perfil{% endblock %}
 {% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
-<h1>Meu perfil</h1>
+<div class="cabecalho-pagina">
+  <span class="eyebrow">Sua conta</span>
+  <h1>Meu perfil</h1>
+</div>
 <div class="painel dados-lista">
-  <p><strong>Nome:</strong> {{ usuario.nome_completo }}</p>
-  <p><strong>E-mail:</strong> {{ usuario.email }}</p>
-  <p><strong>WhatsApp:</strong> {{ usuario.telefone }}</p>
-  {% if usuario.cpf %}<p><strong>CPF:</strong> ***.***.***-{{ usuario.cpf|slice:"-2:" }} <span class="nota">(usado só na cobrança Pix)</span></p>{% endif %}
-  {% if usuario.data_nascimento %}<p><strong>Nascimento:</strong> {{ usuario.data_nascimento|date:"d/m/Y" }}</p>{% endif %}
-  {% if usuario.consentimento_dados_em %}<p><strong>Consentimento de dados (LGPD):</strong> registrado em {{ usuario.consentimento_dados_em|date:"d/m/Y" }}.</p>{% endif %}
+  <p><strong>Nome</strong> <span>{{ usuario.nome_completo }}</span></p>
+  <p><strong>E-mail</strong> <span>{{ usuario.email }}</span></p>
+  <p><strong>WhatsApp</strong> <span>{{ usuario.telefone }}</span></p>
+  {% if usuario.cpf %}<p><strong>CPF</strong> <span>***.***.***-{{ usuario.cpf|slice:"-2:" }} <span class="nota">(usado só na cobrança Pix)</span></span></p>{% endif %}
+  {% if usuario.data_nascimento %}<p><strong>Nascimento</strong> <span>{{ usuario.data_nascimento|date:"d/m/Y" }}</span></p>{% endif %}
+  {% if usuario.consentimento_dados_em %}<p><strong>Consentimento LGPD</strong> <span>Registrado em {{ usuario.consentimento_dados_em|date:"d/m/Y" }}</span></p>{% endif %}
 </div>
 <div class="acoes">
-  <a class="botao" href="{% url 'editar_perfil' %}">Editar dados</a>
+  <a class="botao botao-dourado" href="{% url 'editar_perfil' %}">Editar dados</a>
   <a class="botao botao-claro" href="{% url 'minha_anamnese' %}">Ficha de saúde</a>
-  <a class="botao botao-claro" href="{% url 'trocar_senha' %}">Trocar senha</a>
+  <a class="botao botao-suave" href="{% url 'trocar_senha' %}">Trocar senha</a>
 </div>
 {% endblock %}

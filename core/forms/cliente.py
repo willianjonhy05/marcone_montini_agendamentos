@@ -25,10 +25,25 @@ class EditarPerfilClienteForm(forms.ModelForm):
             "data_nascimento": "Data de nascimento",
         }
         widgets = {
-            "nome_completo": forms.TextInput(attrs={"class": "form-control"}),
-            "telefone": forms.TextInput(attrs={"class": "form-control"}),
+            "nome_completo": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Seu nome completo",
+                    "autocomplete": "name",
+                }
+            ),
+            "telefone": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "type": "tel",
+                    "placeholder": "(86) 99999-9999",
+                    "inputmode": "tel",
+                    "autocomplete": "tel",
+                }
+            ),
             "data_nascimento": forms.DateInput(
-                attrs={"class": "form-control", "type": "date"}
+                attrs={"class": "form-control", "type": "date"},
+                format="%Y-%m-%d",
             ),
         }
 

@@ -2,33 +2,45 @@
 {% block titulo %}Serviços e agendamento{% endblock %}
 {% block conteudo %}
 <section class="hero-catalogo">
+  <span class="eyebrow">Atendimento presencial · Teresina</span>
   <h1>Agende seu atendimento</h1>
-  <p class="intro">Escolha o serviço e o horário. Para confirmar, você paga um sinal de 50% via Pix (com a taxa do Pix acrescida, mostrada antes de pagar) e o restante no dia, presencialmente.</p>
+  <p class="intro">Escolha a terapia ideal, selecione o melhor dia e horário em um só fluxo e confirme com sinal de 50% via Pix.</p>
+  <div class="hero-sinal-nota">
+    <span><strong>50% via Pix</strong> para reservar seu horário</span>
+    <span><strong>Restante presencial</strong> no dia do atendimento</span>
+  </div>
 </section>
-<div class="chips">
+
+<nav class="chips" aria-label="Filtrar por categoria">
   <a class="chip {% if not categoria_ativa %}ativo{% endif %}" href="{% url 'listar_servicos' %}">Todos</a>
   {% for categoria in categorias %}
     <a class="chip {% if categoria_ativa == categoria.slug %}ativo{% endif %}" href="?categoria={{ categoria.slug }}">{{ categoria.nome }}</a>
   {% endfor %}
-</div>
+</nav>
+
 {% for categoria, servicos_categoria in agrupados %}
-  <h2>{{ categoria.nome }}</h2>
-  <div class="grade">
-    {% for servico in servicos_categoria %}
-      <article class="cartao cartao-servico">
-        {% if servico.imagem %}
-          <img class="cartao-imagem" src="{{ servico.imagem.url }}" alt="{{ servico.nome }}" loading="lazy" decoding="async">
-        {% endif %}
-        <h3>{{ servico.nome }}</h3>
-        <p>{{ servico.descricao }}</p>
-        <div class="meta">
-          <span class="preco">R$ {{ servico.preco }}</span>
-          <span class="duracao">{{ servico.duracao_minutos }} min</span>
-        </div>
-        <a class="botao" href="{% url 'adicionar_servico_pedido' servico.pk %}">Agendar</a>
-      </article>
-    {% endfor %}
-  </div>
+  <section class="secao-categoria">
+    <div class="secao-categoria-titulo">
+      <h2>{{ categoria.nome }}</h2>
+      <span>{{ servicos_categoria|length }} serviço{{ servicos_categoria|length|pluralize }}</span>
+    </div>
+    <div class="grade">
+      {% for servico in servicos_categoria %}
+        <article class="cartao cartao-servico">
+          {% if servico.imagem %}
+            <img class="cartao-imagem" src="{{ servico.imagem.url }}" alt="{{ servico.nome }}" loading="lazy" decoding="async">
+          {% endif %}
+          <h3>{{ servico.nome }}</h3>
+          <p>{{ servico.descricao }}</p>
+          <div class="meta">
+            <span class="preco">R$ {{ servico.preco }}</span>
+            <span class="duracao">{{ servico.duracao_minutos }} min</span>
+          </div>
+          <a class="botao" href="{% url 'adicionar_servico_pedido' servico.pk %}">Agendar horário</a>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
 {% empty %}
   <p class="vazio">Nenhum serviço disponível no momento. Fale pelo WhatsApp.</p>
 {% endfor %}

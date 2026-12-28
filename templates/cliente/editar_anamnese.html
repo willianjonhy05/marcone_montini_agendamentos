@@ -2,13 +2,79 @@
 {% block titulo %}Editar ficha de saúde{% endblock %}
 {% block classe_conteudo %}conteudo-estreito{% endblock %}
 {% block conteudo %}
-<h1>Ficha rápida de saúde</h1>
-<p class="intro">Marque apenas o que se aplica. O consentimento no fim é exigido pela LGPD para guardar informação de saúde.</p>
+<a class="voltar-topo" href="{% url 'minha_anamnese' %}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+  Voltar à ficha
+</a>
+<div class="cabecalho-pagina">
+  <span class="eyebrow">Segurança do atendimento</span>
+  <h1>Ficha rápida de saúde</h1>
+  <p class="intro">Marque apenas o que se aplica a você. O consentimento ao final é exigido pela LGPD para salvar informações de saúde.</p>
+</div>
 <div class="painel">
-  <form method="post">
+  <form method="post" novalidate>
     {% csrf_token %}
-    {{ form.as_p }}
-    <button class="botao botao-dourado" type="submit">Salvar ficha</button>
+    {% if form.errors %}
+      <div class="erros-resumo" role="alert">
+        <strong>Verifique os campos destacados abaixo:</strong>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="form-secao">
+      <h2 class="form-secao-titulo">Condições de saúde</h2>
+      <div class="campo-check">
+        {{ form.gestante }}
+        <label for="{{ form.gestante.id_for_label }}">{{ form.gestante.label }}</label>
+      </div>
+      <div class="campo-check">
+        {{ form.hipertenso }}
+        <label for="{{ form.hipertenso.id_for_label }}">{{ form.hipertenso.label }}</label>
+      </div>
+      <div class="campo-check">
+        {{ form.problemas_circulatorios }}
+        <label for="{{ form.problemas_circulatorios.id_for_label }}">{{ form.problemas_circulatorios.label }}</label>
+      </div>
+    </div>
+
+    <div class="form-secao">
+      <h2 class="form-secao-titulo">Lesões e alergias</h2>
+      <div class="campo-check">
+        {{ form.possui_lesao_ou_protese }}
+        <label for="{{ form.possui_lesao_ou_protese.id_for_label }}">{{ form.possui_lesao_ou_protese.label }}</label>
+      </div>
+      <div class="campo {% if form.descricao_lesao_ou_protese.errors %}campo-erro{% endif %}">
+        <label for="{{ form.descricao_lesao_ou_protese.id_for_label }}">{{ form.descricao_lesao_ou_protese.label }}</label>
+        {{ form.descricao_lesao_ou_protese }}
+        {{ form.descricao_lesao_ou_protese.errors }}
+      </div>
+
+      <div class="campo-check" style="margin-top:1rem">
+        {{ form.alergia_oleos_ou_cremes }}
+        <label for="{{ form.alergia_oleos_ou_cremes.id_for_label }}">{{ form.alergia_oleos_ou_cremes.label }}</label>
+      </div>
+      <div class="campo {% if form.descricao_alergias.errors %}campo-erro{% endif %}">
+        <label for="{{ form.descricao_alergias.id_for_label }}">{{ form.descricao_alergias.label }}</label>
+        {{ form.descricao_alergias }}
+        {{ form.descricao_alergias.errors }}
+      </div>
+    </div>
+
+    <div class="form-secao">
+      <h2 class="form-secao-titulo">Observações e consentimento</h2>
+      <div class="campo {% if form.observacoes_gerais.errors %}campo-erro{% endif %}">
+        <label for="{{ form.observacoes_gerais.id_for_label }}">{{ form.observacoes_gerais.label }}</label>
+        {{ form.observacoes_gerais }}
+        {{ form.observacoes_gerais.errors }}
+      </div>
+      <div class="campo-check {% if form.consentimento_saude.errors %}campo-erro{% endif %}" style="margin-top:1rem">
+        {{ form.consentimento_saude }}
+        <label for="{{ form.consentimento_saude.id_for_label }}">{{ form.consentimento_saude.label }}</label>
+      </div>
+      {{ form.consentimento_saude.errors }}
+    </div>
+
+    <button class="botao botao-dourado botao-bloco" type="submit" style="margin-top:1.25rem">Salvar ficha de saúde</button>
   </form>
 </div>
 {% endblock %}

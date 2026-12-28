@@ -2,16 +2,25 @@
 {% block titulo %}Ficha de saúde{% endblock %}
 {% block classe_conteudo %}conteudo-medio{% endblock %}
 {% block conteudo %}
-<h1>Ficha rápida de saúde</h1>
-<p class="intro">Estas informações ajudam a adaptar a sessão com segurança. São dados sensíveis (LGPD): ficam só no seu cadastro, sem exibição pública.</p>
-<div class="painel dados-lista">
-  <p><strong>Gestante:</strong> {{ ficha.gestante|yesno:"Sim,Não" }}</p>
-  <p><strong>Hipertenso(a):</strong> {{ ficha.hipertenso|yesno:"Sim,Não" }}</p>
-  <p><strong>Lesão ou prótese:</strong> {{ ficha.possui_lesao_ou_protese|yesno:"Sim,Não" }}{% if ficha.descricao_lesao_ou_protese %} — {{ ficha.descricao_lesao_ou_protese }}{% endif %}</p>
-  <p><strong>Alergia a óleos/cremes:</strong> {{ ficha.alergia_oleos_ou_cremes|yesno:"Sim,Não" }}{% if ficha.descricao_alergias %} — {{ ficha.descricao_alergias }}{% endif %}</p>
-  <p><strong>Problemas circulatórios:</strong> {{ ficha.problemas_circulatorios|yesno:"Sim,Não" }}</p>
-  {% if ficha.observacoes_gerais %}<p><strong>Observações:</strong> {{ ficha.observacoes_gerais }}</p>{% endif %}
-  {% if ficha.consentimento_em %}<p><strong>Consentimento registrado em:</strong> {{ ficha.consentimento_em|date:"d/m/Y" }}</p>{% endif %}
+<a class="voltar-topo" href="{% url 'meu_perfil' %}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+  Voltar ao perfil
+</a>
+<div class="cabecalho-pagina">
+  <span class="eyebrow">Segurança do atendimento</span>
+  <h1>Ficha rápida de saúde</h1>
+  <p class="intro">Estas informações ajudam a adaptar a sessão com segurança. São dados sensíveis (LGPD), mantidos apenas no seu cadastro.</p>
 </div>
-<div class="acoes"><a class="botao botao-dourado" href="{% url 'editar_anamnese' %}">Preencher / atualizar</a></div>
+<div class="painel dados-lista">
+  <p><strong>Gestante</strong> <span>{{ ficha.gestante|yesno:"Sim,Não" }}</span></p>
+  <p><strong>Hipertenso(a)</strong> <span>{{ ficha.hipertenso|yesno:"Sim,Não" }}</span></p>
+  <p><strong>Lesão ou prótese</strong> <span>{{ ficha.possui_lesao_ou_protese|yesno:"Sim,Não" }}{% if ficha.descricao_lesao_ou_protese %} — {{ ficha.descricao_lesao_ou_protese }}{% endif %}</span></p>
+  <p><strong>Alergia a óleos/cremes</strong> <span>{{ ficha.alergia_oleos_ou_cremes|yesno:"Sim,Não" }}{% if ficha.descricao_alergias %} — {{ ficha.descricao_alergias }}{% endif %}</span></p>
+  <p><strong>Problemas circulatórios</strong> <span>{{ ficha.problemas_circulatorios|yesno:"Sim,Não" }}</span></p>
+  {% if ficha.observacoes_gerais %}<p><strong>Observações</strong> <span>{{ ficha.observacoes_gerais }}</span></p>{% endif %}
+  {% if ficha.consentimento_em %}<p><strong>Consentimento registrado em</strong> <span>{{ ficha.consentimento_em|date:"d/m/Y" }}</span></p>{% endif %}
+</div>
+<div class="acoes">
+  <a class="botao botao-dourado" href="{% url 'editar_anamnese' %}">Preencher / atualizar ficha</a>
+</div>
 {% endblock %}

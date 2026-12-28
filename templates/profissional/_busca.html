@@ -1,5 +1,5 @@
 <form method="get" class="busca-lista" role="search">
   <input type="search" name="q" value="{{ q }}" placeholder="{{ placeholder|default:'Buscar…' }}" aria-label="Buscar">
   <button class="botao botao-claro" type="submit">Buscar</button>
-  {% if q %}<a class="botao botao-claro" href="?">Limpar</a>{% endif %}
+  {% if q %}<a class="botao botao-suave" href="?">Limpar</a>{% endif %}
 </form>

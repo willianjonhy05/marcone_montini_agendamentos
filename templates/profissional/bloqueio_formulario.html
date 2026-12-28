@@ -2,24 +2,32 @@
 {% block titulo_painel %}{{ titulo }}{% endblock %}
 {% block cabecalho %}{{ titulo }}{% endblock %}
 {% block painel %}
-<form method="post" class="cartao formulario-painel">
-  {% csrf_token %}
-  {{ form.as_p }}
-  {% if conflitos %}
-  <div class="mensagem mensagem-warning">
-    <p><strong>Já existem {{ conflitos|length }} agendamento(s) confirmado(s) neste período:</strong></p>
-    <ul>
-    {% for item in conflitos %}
-      <li>{{ item.data_hora_inicio|date:"d/m/Y H:i" }} · {{ item.servico.nome }} · {{ item.pedido.cliente.nome_completo }}</li>
-    {% endfor %}
-    </ul>
-    <p>Salvar a folga <strong>não cancela</strong> esses atendimentos — fale com os clientes para reagendar.</p>
-    <label><input type="checkbox" name="confirmar_conflito" value="1"> Entendi, salvar mesmo assim</label>
-  </div>
-  {% endif %}
-  <div class="acoes">
-    <button class="botao botao-dourado" type="submit">Salvar</button>
-    <a class="botao botao-claro" href="{{ voltar_url }}">Voltar</a>
-  </div>
-</form>
+<div class="form-painel-wrapper">
+  <form method="post" class="painel formulario-painel">
+    {% csrf_token %}
+    {% if form.errors %}
+      <div class="erros-resumo" role="alert">
+        <strong>Confira os campos antes de salvar:</strong>
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+    {{ form.as_p }}
+    {% if conflitos %}
+    <div class="mensagem mensagem-warning" role="alert">
+      <p><strong>Já existem {{ conflitos|length }} agendamento(s) confirmado(s) neste período:</strong></p>
+      <ul>
+      {% for item in conflitos %}
+        <li>{{ item.data_hora_inicio|date:"d/m/Y H:i" }} · {{ item.servico.nome }} · {{ item.pedido.cliente.nome_completo }}</li>
+      {% endfor %}
+      </ul>
+      <p>Salvar a folga <strong>não cancela</strong> esses atendimentos — fale com os clientes para reagendar.</p>
+      <label><input type="checkbox" name="confirmar_conflito" value="1"> <span>Entendi, salvar mesmo assim</span></label>
+    </div>
+    {% endif %}
+    <div class="acoes">
+      <button class="botao botao-dourado" type="submit">Salvar</button>
+      <a class="botao botao-suave" href="{{ voltar_url }}">Voltar</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

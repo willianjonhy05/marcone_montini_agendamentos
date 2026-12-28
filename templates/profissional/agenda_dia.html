@@ -1,16 +1,22 @@
 {% extends "profissional/base_painel.html" %}
 {% block titulo_painel %}Agenda do dia{% endblock %}
 {% block cabecalho %}Agenda de {{ dia|date:"d/m/Y" }}{% endblock %}
+{% block cabecalho_acao %}
+<div class="agenda-export nao-imprimir">
+  <a class="botao botao-suave" href="{% url 'painel_agenda_csv' %}?data={{ dia|date:'Y-m-d' }}">Baixar CSV</a>
+  <a class="botao botao-suave" href="?data={{ dia|date:'Y-m-d' }}&imprimir=1" onclick="window.print();return false;">Imprimir</a>
+</div>
+{% endblock %}
 {% block painel %}
-<div class="acoes nao-imprimir">
-  <a class="botao botao-claro" href="?data={{ dia_anterior|date:'Y-m-d' }}">← Dia anterior</a>
-  <form method="get" class="form-inline">
-    <input type="date" name="data" value="{{ dia|date:'Y-m-d' }}" aria-label="Escolher dia">
-    <button class="botao botao-claro" type="submit">Ir</button>
-  </form>
-  <a class="botao botao-claro" href="?data={{ dia_seguinte|date:'Y-m-d' }}">Próximo dia →</a>
-  <a class="botao botao-claro" href="{% url 'painel_agenda_csv' %}?data={{ dia|date:'Y-m-d' }}">Baixar CSV</a>
-  <a class="botao botao-claro" href="?data={{ dia|date:'Y-m-d' }}&imprimir=1" onclick="window.print();return false;">Imprimir</a>
+<div class="agenda-toolbar nao-imprimir">
+  <div class="agenda-nav-datas">
+    <a class="botao botao-suave" href="?data={{ dia_anterior|date:'Y-m-d' }}">← Anterior</a>
+    <form method="get" class="form-inline">
+      <input type="date" name="data" value="{{ dia|date:'Y-m-d' }}" aria-label="Escolher dia">
+      <button class="botao botao-claro" type="submit">Ir</button>
+    </form>
+    <a class="botao botao-suave" href="?data={{ dia_seguinte|date:'Y-m-d' }}">Próximo →</a>
+  </div>
 </div>
 {% if itens %}
   <div class="lista-itens">{% for item in itens %}{% include "profissional/_item_agenda.html" %}{% endfor %}</div>
